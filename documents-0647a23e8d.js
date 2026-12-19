@@ -252,7 +252,7 @@ function invoiceLayout(b,demo){
    if(p.voidAt)noteBlock('VOID PAYMENT',stamp(p.voidAt)+' IST   '+p.reason)
   }
  }
- y+=6;if(earned(b))noteBlock('DV COINS',rewardLine(b));noteBlock('NOTES',b.note);noteBlock('PAYMENT TERMS',s.terms);
+ y+=6;if(earned(b))noteBlock('DV COINS',rewardLine(b));noteBlock('NOTES',b.note);noteBlock('PAYMENT TERMS',s.terms);if(s.upi&&due(b)>0&&!b.voidAt)noteBlock('UPI PAYMENT',s.upi+' | '+money(due(b),true));
  pages.forEach((p,i)=>{
   page=p;line(795);
   text('Footer',demo?'Sample document for editing':'All amounts in INR. All times in IST.',L,807,321,9.5,false,muted);
