@@ -162,9 +162,9 @@ footer div{gap:22px}footer .btn.link{color:var(--dim)}
 @keyframes enter{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
 main.reveal>*,dialog[open]{animation:enter .45s ease-out backwards}
 main.reveal>:nth-child(2){animation-delay:.045s}main.reveal>:nth-child(3){animation-delay:.09s}main.reveal>:nth-child(4){animation-delay:.13s}
-@media(pointer:fine){body,button,select,[data-bill],.graph{cursor:url("data:image/svg+xml,%3Csvg width='24' height='26' viewBox='0 0 24 26' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M3 2 20 14 12 15 8 23Z' fill='%23d5fa62' stroke='%2310110f' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E") 3 2,auto}
+@media(any-pointer:fine){body,button,select,[data-bill],.graph{cursor:url("data:image/svg+xml,%3Csvg width='24' height='26' viewBox='0 0 24 26' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M3 2 20 14 12 15 8 23Z' fill='%23d5fa62' stroke='%2310110f' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E") 3 2,auto}
 #halo{pointer-events:none;position:fixed;left:-15.5px;top:-15.5px;z-index:11;width:31px;height:31px;will-change:transform;transition:opacity .23s;opacity:0}
-#halo:before{content:"";position:absolute;inset:0;border-radius:50%;border:1px solid #d5fa6266;transition:transform .23s,background-color .2s}
+#halo:before{content:"";position:absolute;inset:0;border-radius:50%;border:1.5px solid #d5fa62b3;transition:transform .23s,background-color .2s}
 #halo.over:before{transform:scale(1.41935);background:#d5fa620c}}
 
 @media(max-width:1260px){:root{--pad:21px;--gap:16px}.wrap{width:93%}nav button{padding:10px 13px;gap:7px}.top{gap:12px}.split{grid-template-columns:1.42fr minmax(380px,1fr)}.rentRow{gap:11px}.rentItem{gap:10px}.metric{min-height:164px}.spark{width:33%;bottom:19%}#orb{right:-16%}.headTools{gap:9px}}
@@ -438,7 +438,9 @@ DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
  */
-#halo{display:none!important} #orb,.coinArt,.metric .led:before{animation:none!important} dialog::backdrop,.dialogTitle{backdrop-filter:none!important} @media(max-width:600px){.headTools{flex-wrap:wrap} .rentItem{min-width:0} .rentItem .desc{min-width:0;overflow-wrap:anywhere} input,select,textarea{font-size:16px!important}}
+#orb,.coinArt,.metric .led:before{animation:none!important} dialog::backdrop,.dialogTitle{backdrop-filter:none!important} @media(max-width:600px){.headTools{flex-wrap:wrap} .rentItem{min-width:0} .rentItem .desc{min-width:0;overflow-wrap:anywhere} input,select,textarea{font-size:16px!important}}
+#estimate{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;padding:10px 14px}#estimate span{font-size:.84rem}#estimate strong{font-size:1.2rem}.rentHint{font-size:.875rem}.expanded .rentItem .desc small{white-space:normal;overflow-wrap:anywhere}
+@media(max-width:620px){.field:has(input[type=datetime-local]){min-width:0}input[type=datetime-local]{min-width:0;max-width:100%;width:100%}.expanded .rentItem .desc small{font-size:.77rem}.expanded .timeBlock{flex-shrink:0}}
 </style>
 </head>
 <body>
@@ -465,11 +467,16 @@ try{initial=(await cloud()).data;sessionStorage.setItem('dvCloudPin',pin);}
 catch(err){sessionStorage.removeItem('dvCloudPin');document.body.innerHTML='<main style="padding:40px">Unable to open cloud workspace. Check your PIN and Vercel database settings. <button onclick="location.reload()">Try again</button></main>';document.body.style.visibility='visible';return;}
 document.body.style.visibility='visible';
 
-let docsReady;
+let docsReady,invoicePDF,canvaExport;
 function initDocuments(){
  if(!docsReady)docsReady=new Promise((resolve,reject)=>{
-  const node=document.createElement('script');node.src='documents-0647a23e8d.js';node.fetchPriority='low';
-  node.onload=()=>resolve();node.onerror=()=>{docsReady=null;node.remove();reject(new Error('Invoice tools are unavailable. Reconnect and try again.'))};
+  const node=document.createElement('script');node.src='documents-ab1b1c66e6.js';node.fetchPriority='low';
+  node.onload=()=>{
+   try{
+    ({invoicePDF,canvaExport}=window.dvInvoiceTools({$,modal,clock,coinText,date,due,duration,e,earned,exportFile,gross,isDemo,money,paid,productName,rewardLine,stamp,status,total,usedDiscount}));
+    resolve()
+   }catch(err){docsReady=null;node.remove();reject(err)}
+  };node.onerror=()=>{docsReady=null;node.remove();reject(new Error('Invoice tools are unavailable. Reconnect and try again.'))};
   document.head.appendChild(node);
  });
  return docsReady;
@@ -502,10 +509,26 @@ function escapeHTML(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;',
 const e=escapeHTML, key=s=>s.trim().replace(/\s+/g,' ').toLowerCase();
 const methods=['UPI','Bank transfer','Cash','Card','Cheque','Other'];
 function fresh(){
- return {version:1,step:10000,customers:[],seq:0,receipts:0,revision:'',profile:{name:'DV Studio',contact:'',address:'',terms:'',rate:75000},bills:[],running:[],visits:[],sites:[]};
+ return {version:1,step:10000,customers:[],seq:0,receipts:0,revision:'',profile:{name:'DV Studio',contact:'',address:'',terms:'',rate:25000,rateVersion:2},bills:[],running:[],visits:[],sites:[]};
 }
-const elapsed=(r,t=now())=>Math.min(r.limit||Infinity,r.bank+(r.since?Math.max(0,t-r.since):0));
-const charge=(r,t=now())=>Math.round(Math.floor(elapsed(r,t)/1000)*r.rate/3600);
+// IST entries become timestamps. Keep the scheduled end fixed even while paused.
+const planned=(r,t=now())=>r.start>t;
+const stopAt=r=>r.endAt||(r.limit&&r.since?r.since+r.limit-r.bank:0);
+const expired=(r,t)=>!!stopAt(r)&&stopAt(r)<=t;
+function elapsed(r,t=now()){
+ const through=r.endAt?Math.min(t,r.endAt):t;
+ return Math.min(r.limit||Infinity,r.bank+(r.since?Math.max(0,through-r.since):0))
+}
+const rentCost=(ms,rate)=>Math.round(Math.floor(ms/1000)*rate/3600);
+const charge=(r,t=now())=>rentCost(elapsed(r,t),r.rate);
+function timeRange(start,end,rate){
+ if(!Number.isFinite(start)||start<=0)return {error:'Choose a start date and time.'};
+ if(end!==0&&(!Number.isFinite(end)||end<=start))return {error:'End time must be after the start time.'};
+ if(!Number.isSafeInteger(rate)||rate<1||rate>99999999999)return {error:'Enter a positive hourly rate.'};
+ const ms=end?end-start:0,fee=rentCost(ms,rate);
+ if(!Number.isSafeInteger(fee)||fee>99999999999)return {error:'The rental total exceeds the invoice limit.'};
+ return {start,end,ms,rate,fee}
+}
 const gross=b=>b.base+b.extras.reduce((n,l)=>n+l.cost,0);
 const total=b=>gross(b)-b.discount-usedDiscount(b);
 const paid=b=>b.payments.reduce((n,p)=>n+(p.voidAt?0:p.amount),0);
@@ -542,7 +565,7 @@ function finish(s,r,at){
 function settle(s,t){
  let changes=0;
  for(const r of [...s.running]){
-  if(r.since&&r.limit&&elapsed(r,t)>=r.limit){finish(s,r,r.since+r.limit-r.bank);changes++}
+  if(expired(r,t)){finish(s,r,stopAt(r));changes++}
  }
  for(const v of s.visits)if(!v.end&&v.expire&&v.expire<=t){v.end=v.expire;changes++}
  return changes;
@@ -550,29 +573,6 @@ function settle(s,t){
 let storeOK=true;
 function get(k){try{return localStorage.getItem(KEY+k)}catch{storeOK=false;return null}}
 function put(k,v){try{localStorage.setItem(KEY+k,v);return true}catch{storeOK=false;return false}}
-// Reset only this app's previous local records once per origin. Never clear the entire storage area.
-function clearLegacyWorkspace(){
- if(get('initialized'))return;
- try{
-  const previous='dv.studio.v1.';
-  for(const workspace of ['personal','demo']){
-   const stored=localStorage.getItem(previous+workspace);
-   if(stored){
-    let oldSites;
-    try{oldSites=JSON.parse(stored)?.sites}catch{}
-    if(Array.isArray(oldSites))for(const site of oldSites){
-     if(typeof site!=='string')continue;
-     const k='dv-local-user-'+site;
-     if(/^Browser-\d+-\d+$/.test(localStorage.getItem(k)||''))localStorage.removeItem(k);
-    }
-    localStorage.removeItem(previous+workspace);
-   }
-  }
-  localStorage.removeItem(previous+'mode');
-  put('initialized','1');
- }catch{storeOK=false}
-}
-clearLegacyWorkspace();
 let mode='personal', db, page='overview', period=14, billView='invoices', selectedStatus='All', query='', visitView='sites', website='', stale=false;
 const isDemo=()=>mode==='demo', current=()=>db.bills.filter(b=>!b.voidAt), allPayments=(bills=db.bills)=>bills.flatMap(b=>b.payments.map(p=>({p,b}))).sort((a,b)=>b.p.at-a.p.at), validPayments=()=>allPayments(current()).filter(({p})=>!p.voidAt);
 function loadWorkspace(){
@@ -583,7 +583,11 @@ function loadWorkspace(){
 let nextDeadline=Infinity;
 function indexDeadlines(){
  nextDeadline=Infinity;
- for(const r of db.running)if(r.limit&&r.since)nextDeadline=Math.min(nextDeadline,r.since+r.limit-r.bank);
+ const t=now();
+ for(const r of db.running){
+  if(planned(r,t))nextDeadline=Math.min(nextDeadline,r.start);
+  if(stopAt(r))nextDeadline=Math.min(nextDeadline,stopAt(r))
+ }
  for(const v of db.visits)if(!v.end&&v.expire)nextDeadline=Math.min(nextDeadline,v.expire);
 }
 function persist(){
@@ -607,7 +611,7 @@ function validateBackup(s){
   if(!b.payments.every(p=>unique(p.id)&&/^RC-\d+$/.test(p.id)&&+p.id.slice(3)<=s.receipts&&integer(p.amount)&&methods.includes(p.method)&&str(p.ref)&&time(p.at)&&time(p.created)&&(!p.voidAt||time(p.voidAt))))return false;
   if(!integer(total(b))||total(b)<paid(b)||(b.voidAt&&!time(b.voidAt)))return false;
  }
- return s.running.every(r=>unique(r.id)&&str(r.client)&&str(r.contact)&&str(r.note)&&str(r.site)&&time(r.start)&&(r.since===0||time(r.since))&&integer(r.bank)&&integer(r.limit)&&integer(r.rate)&&r.rate>0)&&s.visits.every(v=>unique(v.id)&&str(v.site)&&str(v.user)&&time(v.start)&&integer(v.end)&&integer(v.expire));
+ return s.running.every(r=>unique(r.id)&&str(r.client)&&str(r.contact)&&str(r.note)&&str(r.site)&&time(r.start)&&(r.since===0||time(r.since))&&integer(r.bank)&&integer(r.limit)&&(!r.endAt||time(r.endAt)&&r.endAt>r.start)&&integer(r.rate)&&r.rate>0)&&s.visits.every(v=>unique(v.id)&&str(v.site)&&str(v.user)&&time(v.start)&&integer(v.end)&&integer(v.expire));
 }
 
 // All monetary values are stored in paise. Customer names act as unique account labels.
@@ -631,6 +635,9 @@ function register(s,name){
  return c;
 }
 function migrateRewards(s,demo=false){
+ if(s.profile&&s.profile.rateVersion!==2){
+  s.profile.rate=25000;s.profile.rateVersion=2;
+ }
  s.customers??=[];s.step??=10000;
  for(const b of s.bills){
   b.step??=demo?s.step:0;b.used??=0;
@@ -1037,7 +1044,7 @@ function chrome(){
  chromeKey=state;
  $('#nav').innerHTML=`<button class="brand" data-do="go" data-id="overview" aria-label="DV Studio home">${logo}<span class="brandName">Studio</span></button>
  <nav aria-label="Dashboard">${Object.keys(titles).map(k=>`<button data-do="go" data-id="${k}" ${k===page?'aria-current="page"':''}>${icon(k,17)}${titles[k]}</button>`).join('')}</nav>
- <div class="headTools"><button class="switch" onclick="sessionStorage.removeItem('dvUnlocked');location.reload()"><i class="led"></i>Lock</button>
+ <div class="headTools"><button class="switch" onclick="sessionStorage.removeItem('dvCloudPin');location.reload()"><i class="led"></i>Lock</button>
  ${ib('settings','settings','Settings and backups')}<button class="avatar" data-do="settings" aria-label="Business profile">${db.profile.name==='DV Studio'?'DV':e(db.profile.name.split(/\s+/).slice(0,2).map(a=>a[0]).join('').toUpperCase())}</button></div>`;
  $('#foot').innerHTML=`<span>DV Studio &nbsp; / &nbsp; ${isDemo()?'Demo workspace':'Saved in this browser'} · IST</span><div>${btn('backup','Export backup','download','link')}${btn('help','How it works','info','link')}</div>`;
  document.title='DV Studio · '+titles[page];
@@ -1124,12 +1131,12 @@ function dashboard(payments=validPayments()){
  `<div class="metrics">
  ${metric('Total revenue',money(revenue),revNote,'wallet','lime',null,'go','billing','hero')}
  ${metric('Project sales',number(sales.length),`<b>${sales.filter(b=>b.at>=monthStart&&b.at<monthEnd).length}</b> this month`,'sales','violet',salesData,'go','sales')}
- ${metric('Rental hours',`<span id="hours" data-closed="${closed}">${hrs}</span> <small>hrs</small>`,`<b>${db.running.length}</b> active rental${db.running.length===1?'':'s'}`,'clock','orange',rentData,'go','rentals')}
+ ${metric('Rental hours',`<span id="hours" data-closed="${closed}">${hrs}</span> <small>hrs</small>`,`<b>${db.running.filter(r=>!planned(r,t)).length}</b> active rental${db.running.filter(r=>!planned(r,t)).length===1?'':'s'}`,'clock','orange',rentData,'go','rentals')}
  ${metric('Outstanding',money(balance),'Unpaid invoice balances','wallet','cyan',null,'go','billing')}
  </div><div class="split"><section class="card plot"><div class="sectionHead"><h2>Revenue overview</h2>
  <select id="period" aria-label="Revenue period">${[[7,'Last 7 days'],[14,'Last 14 days'],[30,'Last 30 days'],[365,'Last 12 months']].map(([n,v])=>`<option value="${n}" ${period===n?'selected':''}>${v}</option>`).join('')}</select></div>
  <div class="legend"><span><i></i>Sales</span><span><i></i>Rentals</span></div><div id="chart"></div></section>
- <section class="card active"><div class="sectionHead"><h2>Active rentals <span class="count">${db.running.length}</span></h2>${btn('go','View all','','link','rentals')}</div>
+ <section class="card active"><div class="sectionHead"><h2>${db.running.some(r=>planned(r))?'Rentals':'Active rentals'} <span class="count">${db.running.length}</span></h2>${btn('go','View all','','link','rentals')}</div>
  <div class="rentList">${db.running.length?db.running.slice(0,3).map(r=>rentalRow(r)).join(''):empty('No active rentals','Start a timer to track hours and charges.',newRental())}</div></section></div>
  <section class="card sheet"><div class="sectionHead"><h2>Recent payments</h2>${btn('payments','View all','','link')}</div>
  ${paymentsTable(payments.slice(0,5))}</section>`
@@ -1189,11 +1196,12 @@ function chart(payments){
  graph.onkeydown=ev=>{if(['ArrowLeft','ArrowRight'].includes(ev.key)){ev.preventDefault();choose(index+(ev.key==='ArrowLeft'?-1:1))}};
 }
 function rentalRow(r,full=false){
+ const future=planned(r),end=stopAt(r);
  return `<div class="rentRow ${full?'expanded':''}"><button class="rentItem" data-do="manage" data-id="${r.id}">
- ${siteMark(r.site)}<span class="desc"><b>${e(r.site)}</b><small>${money(r.rate)} / hr · ${r.start>now()?'Scheduled ':'Start '}${stamp(r.start)}${full?' · '+e(r.client):''}</small></span>
+ ${siteMark(r.site)}<span class="desc"><b>${e(r.site)}</b><small>${money(r.rate)} / hr · ${future?'Scheduled ':'Start '}${stamp(r.start)}${full?' · '+e(r.client):''}</small>${full&&r.endAt?`<small>End ${stamp(r.endAt)} IST</small>`:''}</span>
  <span class="timeBlock"><span class="timer"><i class="led ${r.since&&r.since<=now()?'':'paused'}"></i><span data-time="${r.id}">${duration(elapsed(r))}</span></span>
- ${full?`<small><span data-charge="${r.id}">${money(charge(r),true)}</span>${r.limit?' / '+duration(r.limit):''}</small>`:''}</span></button>
- ${ib('pause',r.since?'pause':'play',(r.since?'Pause ':'Resume ')+r.site,r.id)}
+ ${future&&end?`<small>${money(rentCost(end-r.start,r.rate),true)} total</small>`:full?`<small><span data-charge="${r.id}">${money(charge(r),true)}</span>${r.limit?' / '+duration(r.limit):''}</small>`:''}</span></button>
+ ${future?ib('manage','calendar','Scheduled rental '+r.site,r.id):ib('pause',r.since?'pause':'play',(r.since?'Pause ':'Resume ')+r.site,r.id)}
  ${full?btn('manage','Manage','','slim',r.id):''}</div>`
 }
 function table(columns,rows,title='Nothing here yet',desc='New entries will appear here.'){
@@ -1236,7 +1244,7 @@ function business(){
  const intro=s?'Website and app sales by customer':r?'Time each session and bill by the hour.':'Next '+(isDemo()?'demo ':'')+'bill number · '+nextBillNo(db);
  return pageHead(intro,btn('csv','Export Excel (CSV)','download')+(r?newRental():s?newSale()+newRental():btn('newInvoice','New bill','plus','primary')))+
  compactStats([[s?'Projects sold':r?'Completed rentals':'Invoices',bills.length],['Total billed',money(paidSum+out)],['Collected',money(paidSum)],['Outstanding',money(out)]])+
- (r?`<section class="card rentalPage"><div class="sectionHead"><h2>Active rentals <span class="count">${db.running.length}</span></h2></div>
+ (r?`<section class="card rentalPage"><div class="sectionHead"><h2>${db.running.some(r=>planned(r))?'Rentals':'Active rentals'} <span class="count">${db.running.length}</span></h2></div>
  ${db.running.length?db.running.map(x=>rentalRow(x,true)).join(''):empty('No active timers','Your running and paused rentals will appear here.')}</section>`:'')+
  `<section class="card sheet">${page==='billing'?'':`<div class="sectionHead"><h2>${s?'Sales history':'Completed rentals'}</h2></div>`}
  ${filterBar(page==='billing'?['Invoices','Payments']:['Invoices','By project'],billView,billView!=='by project')}<div id="records">${records()}</div></section>`;
@@ -1297,24 +1305,61 @@ function help(){
  <h3>WhatsApp and email</h3><p>Open a bill to download a PDF, prepare a WhatsApp message or open an email. Review the recipient in the app before sending. Share PDF uses the device share menu where supported. For email, Draft with PDF saves an .eml file with the invoice attached. If your mail app cannot edit that file, attach the PDF manually.</p>
  <h3>Customer rewards</h3><p>In Rewards, add a customer with a unique name and any opening coins. New invoices use your current earning rule. On a website or app sale, pick the exact saved name, enter coins or choose Use max, then save the bill. Each coin takes ₹2 off. A reversal can reduce a balance below zero until new earnings offset it.</p>
  <h3>Canva editing</h3><p>Open a bill and choose <b>Export for Canva</b>. Import the downloaded PPTX file in Canva to edit the individual fields. The export runs offline. Only the file you choose to import goes to Canva. Make price or payment changes in DV Studio first and export again to keep the totals accurate.</p>
- <h3>Rental timers</h3><p>Enter a rate and optional time limit. Pauses are excluded. The app calculates fees by elapsed time at your rate and rounds the total to the nearest paise. Click the website name to manage the timer and create a bill.</p>
+ <h3>Rental timers</h3><p>Choose the start and optional end in IST. New rentals default to ₹250 per hour. Partial hours are prorated. A scheduled end stays fixed during pauses. Pauses are excluded. The app calculates fees by elapsed time at your rate and rounds the total to the nearest paise. Click the website name to manage the timer and create a bill.</p>
  <p>Time continues while this file is closed. Limited rentals are billed up to the limit the next time the app opens. The timer tracks billing only. It cannot disable a rented website.</p>
  
  <h3>Understanding the overview</h3><p>Total revenue is the sum of valid payments. The percentage compares payments from the last seven calendar days with the seven before them. The mini charts show daily sales value, completed rental hours over 14 days. All times use IST.</p>
  <h3>Keep a backup</h3><p>Use one working copy in the same location and browser. Export a JSON backup after each event. Clearing local data, using private browsing or moving this file can make stored records unavailable. CSV exports are for reporting.</p></div>`)
 }
-function rentalForm(){
- form('Start rental',`<div class="fields">${clientFields()}${amountField('Hourly rate (₹)','rate',db.profile.rate/100,'required')+field('Time limit (minutes)','minutes','','number','min="1" max="525600" step="1" placeholder="No limit"')}
- <div class="full" id="pastStart">${dateTime('Rental start','start')}</div>
- ${textarea('Invoice note (optional)','note','','placeholder="Event, venue or service details"')}</div>
- <div class="summary" id="estimate"></div>`,'Start rental','rent');updateForm();
+function bookingField(label,name,time,optional=false){
+ const value=time?iso(time).slice(0,16):'';
+ return field(label+' · IST',name,value,'datetime-local','step="60" min="2000-01-01T00:00" max="9999-12-31T23:59" '+(optional?'':'required'))
+}
+function rentalForm(existing=null){
+ const r=existing||{},start=r.start||now();
+ form(existing?'Edit scheduled rental':'Start rental',`<div class="fields">${clientFields(r)}
+ ${bookingField('Rental start','start',start)}
+ ${bookingField('Rental end','endAt',stopAt(r),true)}
+ ${amountField('Hourly rate (₹)','rate',(r.rate||db.profile.rate)/100,'required')}
+ <div class="summary" id="estimate" aria-live="polite"></div>
+ <p class="full muted rentHint" id="rangeHint">Leave the end blank to run until stopped.</p>
+ ${textarea('Invoice note (optional)','note',r.note||'','placeholder="Event, venue or service details"')}</div>`,existing?'Save schedule':'Start rental','rent',r.id||'');
+ updateForm()
+}
+function scheduleFromForm(f){
+ const start=parseDate(f.start),end=f.endAt?parseDate(f.endAt):0;
+ return timeRange(start,end,paisa(f.rate))
+}
+function updateEstimate(f){
+ const el=f.elements,t=now(),range=scheduleFromForm({start:el.start.value,endAt:el.endAt.value,rate:el.rate.value});
+ const box=$('#estimate'),hint=$('#rangeHint'),submit=f.querySelector('[type=submit]');
+ el.endAt.setCustomValidity('');
+ if(range.error){
+  box.textContent='—';hint.textContent=range.error;
+  if(el.endAt.value&&el.start.value&&el.endAt.value<=el.start.value)el.endAt.setCustomValidity(range.error);
+  return
+ }
+ const {start,end,ms,rate,fee}=range;
+ submit.textContent=end&&end<=t?'Create invoice':f.dataset.id?'Save schedule':start>t?'Schedule rental':'Start rental';
+ box.innerHTML=end?`<span>${duration(ms)} · Total</span><strong>${money(fee,true)}</strong>`:`<span>Hourly billing</span><strong>${money(rate)} / hr</strong>`;
+ hint.textContent=!end?'Leave the end blank to run until stopped.':end<=t?'This rental has ended. Saving creates the invoice now.':'Auto-bill at '+stamp(end)+' IST. Pauses reduce the billable time.'
 }
 function manage(r){
+ if(planned(r)){
+  const end=stopAt(r);
+  dialog('Scheduled rental',`<div class="stack" data-planned="${r.id}">
+  <div class="project">${siteMark(r.site)}<div class="desc"><b>${e(r.site)}</b><small>${e(r.client)} · ${money(r.rate)}/hr</small></div></div>
+  <div class="between"><span class="muted">Starts</span><b>${stamp(r.start)} IST</b></div>
+  <div class="between"><span class="muted">Ends</span><b>${end?stamp(end)+' IST':'When stopped'}</b></div>
+  ${end?`<div class="summary between"><span>${duration(end-r.start)}</span><strong>${money(rentCost(end-r.start,r.rate),true)}</strong></div>`:''}
+  <div class="actions">${btn('reschedule','Edit schedule','calendar','primary',r.id)+btn('discard','Cancel rental','','link danger',r.id)}</div></div>`);return
+ }
  dialog('Manage rental',`<div class="stack"><div class="project">${siteMark(r.site)}<div class="desc"><b>${e(r.site)}</b><small>${e(r.client)} · ${money(r.rate)}/hr</small></div></div>
  <div class="timerPanel"><span>${r.since?'Running':'Paused'}</span><strong data-time="${r.id}">${duration(elapsed(r))}</strong><b data-charge="${r.id}">${money(charge(r),true)}</b></div>
  <div class="between"><span class="muted">Started</span><b>${stamp(r.start)} IST</b></div>
- <div class="between"><span class="muted">Time limit</span><b>${r.limit?duration(r.limit):'No limit'}</b></div>
- <div class="actions">${btn('pause',r.since?'Pause':'Resume',r.since?'pause':'play','',r.id)+btn('limit','Set limit','clock','',r.id)+btn('end','End & bill','stop','primary',r.id)}</div>
+ <div class="between"><span class="muted">${r.endAt?'Ends':'Time limit'}</span><b>${r.endAt?stamp(r.endAt)+' IST':r.limit?duration(r.limit):'No limit'}</b></div>
+ ${r.endAt?`<div class="between"><span class="muted">Projected total</span><b>${money(charge(r,r.endAt),true)}</b></div>`:''}
+ <div class="actions">${btn('pause',r.since?'Pause':'Resume',r.since?'pause':'play','',r.id)+btn('limit',r.endAt?'Edit end':'Set limit','clock','',r.id)+btn('end','End & bill','stop','primary',r.id)}</div>
  ${btn('discard','Discard incorrect rental','','link danger',r.id)}</div>`);
 }
 function endForm(r){
@@ -1342,7 +1387,7 @@ function newInvoice(){
 function saleForm(b,repeat=false,pastRent=false,person=null){
  const edit=!!b&&!repeat,r=b?.rental,isRent=pastRent||!!r,t=now(),end=edit?r?.end:t;
  const rentFields=isRent?`${dateTime('Rental start','rentStart',edit?r.start:t-(r?r.end-r.start:2*HR))+dateTime('Rental end','rentEnd',end)}
- ${amountField('Hourly rate (₹)','rate',(r?.rate||db.profile.rate)/100,'required')+field('Paused time (seconds)','paused',edit?Math.max(0,Math.floor((r.end-r.start-r.length)/1000)):0,'number','min="0" step="1" max="99999999"')}
+ ${amountField('Hourly rate (₹)','rate',(edit&&r?r.rate:db.profile.rate)/100,'required')+field('Paused time (seconds)','paused',edit?Math.max(0,Math.floor((r.end-r.start-r.length)/1000)):0,'number','min="0" step="1" max="99999999"')}
  <div class="summary full between"><span id="rentalCalculation"></span><strong id="rentalFee"></strong><input type="hidden" name="base" value="0"></div>`:'';
  form(edit?'Edit '+b.id:(isRent?'Rental bill':'New sale')+' · '+nextBillNo(db),
  `${repeat?'<p class="muted">New invoice for this client. Check the dates and price. Previous payments stay on the original bill.</p>':''}
@@ -1366,7 +1411,7 @@ function rentalDetails(f){
  const same=old&&iso(old.start)===iso(start)&&iso(old.end)===iso(end)&&Math.floor((old.end-old.start-old.length)/1000)===paused;
  const length=same?old.length:end-start-paused*1000;
  if(length<=0||paused<0)return {error:'Paused time must be shorter than the session.'};
- const base=Math.round(Math.floor(length/1000)*rate/3600);
+ const base=rentCost(length,rate);
  return {base,rental:same?{...old,rate}:{start,end,length,rate}};
 }
 function paymentForm(b){
@@ -1381,10 +1426,7 @@ function calcFields(f){
 function updateForm(){
  const f=$('dialog form');if(!f)return;
  const el=f.elements,kind=f.dataset.kind;updateRewardsForm(f);
- if(kind==='rent'){
-  
-  $('#estimate').innerHTML=el.minutes.value?`<div class="between"><span>Auto-bill after ${+el.minutes.value} min</span><b>${money(Math.round(paisa(el.rate.value)*Number(el.minutes.value)/60),true)}</b></div>`:'Leave the limit empty to run until stopped. Paused time is excluded.'
- }
+ if(kind==='rent')updateEstimate(f);
  if(el.nextNumber)$('#nextId').textContent=Number(el.nextNumber.value)>db.seq?'DV-'+pad(Number(el.nextNumber.value),4):'Choose a larger number';
  if(el.rentStart){
   const d=rentalDetails(f);
@@ -1516,7 +1558,7 @@ function submitForm(formEl){
   if(paisa(f.rate)<1)fail('Enter a positive rate.');
   if(!Number.isSafeInteger(Number(f.nextNumber))||Number(f.nextNumber)<=db.seq)fail('The next invoice number must be greater than the last one issued.');
   db.seq=Number(f.nextNumber)-1;
-  db.profile={name:f.business,contact:f.contact,address:f.address,terms:f.terms,upi:f.upi,rate:paisa(f.rate)};return commit('Profile saved.');
+  db.profile={name:f.business,contact:f.contact,address:f.address,terms:f.terms,upi:f.upi,rate:paisa(f.rate),rateVersion:2};return commit('Profile saved.');
  case 'sale':case 'pastRent':case 'edit':{
   const d=formEl.elements.rentStart?rentalDetails(formEl):null;
   if(d?.error)fail(d.error);
@@ -1542,21 +1584,36 @@ function submitForm(formEl){
   pay(db,b,...x);return commit('',b)
  }
  case 'rent':{
-  const start=parseDate(f.start),limit=Number(f.minutes)*60000,rate=paisa(f.rate);
-  if(!Number.isFinite(start))fail('Choose a valid rental start.');
-  if(rate<1||rate>99999999999)fail('Enter a positive hourly rate.');
-  const rental={...common,id:uid(),start,since:start,bank:0,limit,rate};
+  const range=scheduleFromForm(f);
+  if(range.error)fail(range.error);
+  const {end,rate}=range;
+  const start=!id&&!end&&range.start<=t&&t-range.start<60000?t:range.start;
+  if(id&&(!r||!planned(r,t)))fail('The rental has already started or changed. Reopen it under Rentals.');
+  const rental={...common,id:id||uid(),start,since:start,bank:0,limit:0,endAt:end,rate};
+  if(id)db.running=db.running.filter(x=>x.id!==id);
   remember(db,rental.site);
-  if(limit&&start+limit<=t)return commit('',finish(db,rental,start+limit));
-  db.running.unshift(rental);persist();go('rentals');toast('Rental started.');return
+  if(end&&end<=t)return commit('',finish(db,rental,end));
+  db.running.unshift(rental);persist();go('rentals');
+  toast(start>t?'Scheduled for '+stamp(start)+' IST.':'Rental started.');return
  }
  case 'end':{
   if(!r)fail('The session has already ended. Open Billing to find the invoice.');
-  const end=r.limit&&r.since?Math.min(t,r.since+r.limit-r.bank):t;
+  if(planned(r,t))fail('This rental has not started.');
+  const end=Math.min(t,stopAt(r)||t);
   return commit('',finish(db,r,end))
  }
  case 'limit':{
   if(!r)fail('The session has ended.');
+  if(r.endAt||f.endAt){
+   const end=f.endAt?parseDate(f.endAt):0;
+   if(f.endAt&&(!Number.isFinite(end)||end<=t||end<=r.start))fail('Choose an end time in the future.');
+   if(expired(r,t))return commit('',finish(db,r,stopAt(r)));
+   if(end){
+    const span=timeRange(r.start,end,r.rate);
+    if(span.error)fail(span.error)
+   }
+   r.limit=0;r.endAt=end;persist();render();return manage(r)
+  }
   const ms=Number(f.minutes)*60000;
   if(ms&&ms<=elapsed(r))fail('Set the limit above the time already used.');
   r.limit=ms;persist();render();return manage(r)
@@ -1670,19 +1727,21 @@ function act(action,id){
   const title=document.title;document.title=id+' - '+b.site;window.print();document.title=title;return;
  }
  case 'rent':return rentalForm();
+ case 'reschedule':if(r&&planned(r))rentalForm(r);else if(r)manage(r);return;
  case 'manage':if(r)manage(r);return;
  case 'pause':{
   if(!r||!requireLatest())return;
-  const t=now();if(r.start>t)fail('Rental has not started yet.');
-  if(r.since&&r.limit&&elapsed(r,t)>=r.limit)return commit('',finish(db,r,r.since+r.limit-r.bank));
+  const t=now();if(planned(r,t))return manage(r);
+  if(expired(r,t))return commit('',finish(db,r,stopAt(r)));
   if(r.since){r.bank=elapsed(r,t);r.since=0}else r.since=t;
   persist();render();if(modal.open)manage(r);else toast(r.since?'Rental resumed.':'Rental paused.');return;
  }
  case 'limit':
-  return form('Set rental limit',`<p class="muted">Enter the total billable time, including time already used. Leave blank to remove the limit.</p>
+  if(r?.endAt)return form('Edit rental end',`${bookingField('Rental end','endAt',r.endAt,true)}<p class="muted">Leave blank to remove the scheduled end.</p>`,'Save end','limit',id);
+  return form('Set rental limit',`${bookingField('Rental end','endAt',0,true)}<p class="muted">Choose a fixed end in IST or enter total billable minutes. A fixed end takes priority. Clear both to remove the limit.</p>
   ${field('Total minutes','minutes',r.limit?r.limit/60000:'','number','min="1" step="1" max="525600" placeholder="No limit"')}`,'Save limit','limit',id);
  case 'end':return endForm(r);
- case 'discard':return form('Discard rental?',`<p>Remove the active rental for ${e(r.site)} without an invoice? Its timer and charges cannot be recovered.</p>`,'Discard rental','discard',id);
+ case 'discard':return form('Discard rental?',`<p>Remove the rental for ${e(r.site)} without an invoice? Its timer and charges cannot be recovered.</p>`,'Discard rental','discard',id);
  case 'checkin':return checkIn(id);
  case 'checkout':{
   if(!requireLatest())return;const v=db.visits.find(v=>v.id===id);if(v){v.end=now();commit('Visitor checked out.')}return
@@ -1715,6 +1774,7 @@ document.addEventListener('input',ev=>{
  if(ev.target.closest('dialog form'))updateForm();
 });
 document.addEventListener('change',ev=>{
+ if(ev.target.type==='datetime-local'&&ev.target.closest('dialog form'))updateForm();
  if(ev.target.id==='period'){period=+ev.target.value;chart()}
  if(ev.target.id==='status'){selectedStatus=ev.target.value;$('#records').innerHTML=records()}
 });
@@ -1725,9 +1785,15 @@ function tick(){
  const t=now();
  if(document.hidden&&t<nextDeadline)return;
  const dueNow=t>=nextDeadline&&!stale;
- const ended=dueNow?db.running.filter(r=>r.since&&r.limit&&elapsed(r,t)>=r.limit):[];
- if(dueNow&&settle(db,t)){
-  persist();render();
+ const ended=dueNow?db.running.filter(r=>expired(r,t)):[];
+ if(dueNow){
+  if(settle(db,t))persist();else indexDeadlines();
+  render();
+  const scheduledId=modal.querySelector('[data-planned]')?.dataset.planned;
+  if(scheduledId){
+   const item=rentalBy(scheduledId);
+   if(!item)closeModal();else if(!planned(item))manage(item)
+  }
   const tracked=modal.querySelector('[data-time]')?.dataset.time||modal.querySelector('form')?.dataset.id;
   if(tracked&&!rentalBy(tracked)&&!billBy(tracked)&&['end','limit','discard'].includes(modal.querySelector('form')?.dataset.kind))closeModal();
   if(modal.querySelector('[data-time]')&&!rentalBy(tracked))closeModal();
@@ -1765,7 +1831,7 @@ function listen(){
 }
 // Visitor tracking disabled.
 let resizeTimer;window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(chart,150)});
-if(false){
+if(matchMedia('(any-pointer:fine) and (prefers-reduced-motion:no-preference)').matches){
  const halo=$('#halo');let x=0,y=0,sx=0,sy=0,raf=0,target=null,visible=false,time=0;
  function follow(t){
   const k=time?1-Math.pow(.74,Math.min(48,t-time)/16.67):.26;

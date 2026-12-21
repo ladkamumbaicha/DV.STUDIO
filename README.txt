@@ -1,7 +1,14 @@
-DV STUDIO — VERCEL STATIC EDITION
-Deploy: extract ZIP, upload contents to a Git repository, import in Vercel as Other (no build command, root output). Or run vercel --prod from the extracted folder.
-PIN: 0799. This is a browser-only convenience lock, not secure authentication. Do not use for confidential customer data on a public deployment.
-New storage namespace starts empty. Old browser records are not physically erased. Do not restore old backups if you want a clean start.
-Settings: enter your UPI ID and business name. Invoice screen and browser Print / Save as PDF show a dynamic QR for outstanding balance. QR uses an external QR service and requires internet; it receives the UPI payment payload. Native PDF and Canva exports include UPI text, not the QR image. Confirm payment manually.
-Excel: CSV opens in Excel. Canva: import exported PPTX. WhatsApp and email open sharing/draft workflows; sending requires user confirmation.
-Data is browser-local. Export/restore JSON to move data between devices. Automatic cross-device sync and secure server-side authentication are not configured. Visitor dashboard removed; no remote tracker is provided.
+DV Studio · MongoDB edition
+
+Keep your current Vercel project, environment variables and MongoDB database. See README-MONGODB.txt for setup. Deploy the entire extracted folder with index.html at the project root. Do not publish credentials or backups.
+
+Rentals → Start rental
+Choose a website, client and start and end date and time in IST. The suggested rate for new sessions is ₹250 per hour. Change it on the form or in Studio settings. A 90-minute session costs ₹375. Both dates can span midnight. Leaving the end blank starts an open timer. Use Manage to change the end or stop early. The timer excludes paused time without moving a fixed end. Rates already stored on existing invoices and active sessions are preserved.
+
+For past sessions, saving shows the new invoice immediately. For future sessions the dashboard creates the invoice at the end, or at the next opening if the dashboard was closed. The invoice uses the scheduled end time even if you reopen later. These timers handle billing only. They do not switch customers' websites on or off.
+
+The animated cursor ring follows a mouse and hides on touch screens, in dialogs, during typing and when reduced motion is enabled.
+
+Export backups before switching deployments. The same URL and database are required for shared phone and desktop records. The Excel CSV option exports the current report. For Canva, import the downloaded PPTX. Email and WhatsApp open a draft or share menu for your confirmation.
+
+Set a receiving UPI ID in Studio settings for new bills. In this edition the invoice screen uses the existing external QR service, which receives the payment details. Verify each payment independently.
