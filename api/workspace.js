@@ -11,19 +11,10 @@ module.exports=async(req,res)=>{
   if(!connection)connection=new MongoClient(uri,{serverSelectionTimeoutMS:8000}).connect().catch(e=>{connection=null;throw e});
   const col=(await connection).db(process.env.MONGODB_DB||'dv_studio').collection('workspaces');
   if(req.method==='GET'){const doc=await col.findOne({_id:'personal'});return res.json({data:doc?.data||null});}
-  if(req.method==='DELETE'){
-   let request=req.body;
-   if(typeof request==='string'){try{request=JSON.parse(request)}catch{return res.status(400).json({error:'Invalid confirmation.'})}}
-   const {confirmation,previous}=request||{};
-   if(confirmation!=='DELETE'||typeof previous!=='string'||!previous.trim())return res.status(400).json({error:'Confirm the current workspace before deleting.'});
-   const removed=await col.deleteOne({_id:'personal','data.revision':previous});
-   if(removed.deletedCount!==1)return res.status(409).json({error:'Workspace changed. Reload and review the latest data before deleting.'});
-   return res.json({deleted:true});
-  }
-  if(req.method!=='PUT'){res.setHeader('Allow','GET, PUT, DELETE');return res.status(405).end();}
+  if(req.method!=='PUT'){res.setHeader('Allow','GET, PUT');return res.status(405).end();}
   const body=typeof req.body==='string'?JSON.parse(req.body):req.body;
   const {data,previous}=body||{};
-  if((previous!==null&&(typeof previous!=='string'||!previous))||!data||data.version!==1||typeof data.revision!=='string'||!['bills','customers','running','sites','visits'].every(k=>Array.isArray(data[k]))||!data.profile||JSON.stringify(data).length>3500000)return res.status(400).json({error:'Invalid workspace or size limit exceeded'});
+  if(!data||data.version!==1||typeof data.revision!=='string'||!['bills','customers','running','sites','visits'].every(k=>Array.isArray(data[k]))||!data.profile||JSON.stringify(data).length>3500000)return res.status(400).json({error:'Invalid workspace or size limit exceeded'});
   if(previous===null){try{await col.insertOne({_id:'personal',data});}catch(e){if(e.code===11000)return res.status(409).json({error:'Workspace changed'});throw e;}}
   else {const result=await col.updateOne({_id:'personal','data.revision':previous},{$set:{data}});if(!result.matchedCount)return res.status(409).json({error:'Workspace changed'});}
   return res.json({ok:true});
