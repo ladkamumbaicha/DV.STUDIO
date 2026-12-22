@@ -6,7 +6,10 @@
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#10110f">
 <meta name="robots" content="noindex,nofollow">
-<meta name="description" content="DV Studio • Offline website sales, timed rentals, invoicing.">
+<meta name="description" content="DV Studio · Sales, rentals, invoices and payment reminders.">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="/icon-180.png">
+<meta name="apple-mobile-web-app-title" content="DV Studio">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2310110f'/%3E%3Ctext x='6' y='44' font-weight='900' font-size='37' font-family='Arial' fill='white'%3Edv%3C/text%3E%3Ccircle cx='54' cy='41' r='4' fill='%23d5fa62'/%3E%3C/svg%3E">
 <title>DV Studio · Overview</title>
 <link rel="preload" as="font" type="font/woff" crossorigin href="dm-400-4ed41a9ab9.woff">
@@ -508,6 +511,49 @@ form[data-kind=deleteCloud] button[type=submit]{background:#ff998c;color:#240f09
 @media print{.dueStrip{display:none!important}}
 
 
+
+#photoFields,.deviceBox{background:linear-gradient(130deg,#71e5d414,#71e5d404);border:1px solid #71e5d439;border-radius:17px;padding:17px}
+.fields:has(>#photoFields:not([hidden]))>.field:has(input[name="client"]){grid-column:1/-1}
+#photoFields .fields{gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.photoHeading,.deviceBox .between b{display:flex;align-items:center;gap:9px;font-size:1rem;letter-spacing:-.02em}
+.photoHeading,.photoButton .icon{color:var(--cyan)}.photoHeading{margin-bottom:15px;font-weight:700}
+.photoSubtotal{margin-top:14px;padding-top:11px;border-top:1px solid #ffffff1f;font-variant-numeric:tabular-nums}
+.photoSubtotal span{font-size:.88rem;color:#bfc9bf}.photoSubtotal strong{color:var(--cyan);font-size:1.2rem}
+.deviceBox{border-color:#d5fa6238;background:radial-gradient(ellipse 74% 130% at 0 0,#ccff5514,transparent),#20231e}
+.deviceBox .icon.device{color:var(--green)}.deviceBox p{font-size:.88rem;color:#c2c8bc;margin:9px 0 0}.deviceBox .actions{margin-top:13px}
+.deviceBox #pushMessage{font-size:.81rem;line-height:1.5;color:#bcc6b4}.deviceBox #pushMessage:empty,.deviceBox .actions:empty{display:none}
+.pushState{font-size:.74rem;line-height:1.6;font-weight:700;border-radius:14px;background:#ffffff0d;color:#d8d9cc;padding:3px 10px}
+.pushState.on{background:#d5fa621a;color:var(--green)}
+.balanceMetric .spark{opacity:.93}
+.balanceMetric .under{position:relative;z-index:1}
+@media(max-width:820px){.pageHead:has(.photoButton){flex-wrap:wrap}.pageHead .actions:has(.photoButton){display:grid;width:100%;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.pageHead .actions:has(.photoButton) .btn{padding:0 9px;min-width:0}.tabs:has([data-id=photos]) .btn{padding-inline:11px}.balanceMetric .spark{opacity:.9;width:31%}}
+@media(max-width:470px){#photoFields{padding:13px}#photoFields .field>span{font-size:.8rem}.photoSubtotal{flex-wrap:wrap}.deviceBox{padding:14px}.deviceBox .between b{font-size:.94rem}.deviceBox .actions{gap:8px}.balanceMetric .under{font-size:.77rem}}
+@media(max-width:370px){.fields:has(>#photoFields:not([hidden]))>.field:has(input[name="client"]){grid-column:1/-1}
+#photoFields .fields{grid-template-columns:1fr}.pageHead .actions:has(.photoButton) .btn{font-size:.81rem}}
+
+
+.payQR{display:flex;gap:12px;align-items:center;break-inside:avoid;margin:14px 0;background:#eff3e8;padding:10px;border-radius:14px;color:#22271b}.payQR svg{display:block;width:min(44%,160px);height:auto;flex:none}.payQR>div{min-width:0;overflow-wrap:anywhere}.payQR strong{font-size:1.28rem}.payQR a{font-size:.8rem;color:#304817;font-weight:700;display:inline-block;margin-top:6px;text-decoration:underline}.payQR .kicker{font-size:.64rem}
+@media print{.payQR a{display:none!important}.payQR svg{width:137px}}
+.invoiceMenu .btn.link[data-do="setupQR"],.invoiceMenu .btn.link[data-do="viewQR"]{color:var(--cyan)}
+.payQR:focus-visible{outline:2px solid #657641;outline-offset:2px}
+@media screen and (max-width:540px){.payQR{flex-direction:column;text-align:center;gap:8px;padding:16px 10px}.payQR svg{width:min(100%,215px)}.payQR a{padding:6px}}
+.rentCoins{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.rentCoins .between{gap:8px;flex-wrap:wrap}
+.rentCoins .coinInputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.rentCoins .field{min-width:0}
+.rentCoins .field>span{font-size:.85rem}
+.rentCoins input{font-variant-numeric:tabular-nums;min-width:0}
+.rentCoins #walletBefore{font-size:.82rem;color:#c6cdbd}
+.rentCoins #coinsAvailable{color:var(--green);font-weight:700;margin:0}
+.rentCoins #coinsAvailable.coinWarning{color:#ffc38d}
+.rentCoins .coinHint{font-size:.8rem;line-height:1.45;margin:0;border-top:1px solid #ffffff17;padding-top:10px}
+.payQR .qrTools{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:8px}
+.payQR .qrTools button{background:none;padding:4px 0;color:#304817;font-size:.8rem;font-weight:700;text-decoration:underline}
+.payQR .qrTools button:hover{color:#111}
+.payQR .qrNote{display:block;margin-top:5px;color:#516244;font-size:.75rem}
+@media(max-width:540px){.payQR .qrTools{justify-content:center}.rentCoins .coinInputs{gap:9px}}
+@media(max-width:345px){.rentCoins .coinInputs{grid-template-columns:1fr}}
+
 </style>
 </head>
 <body>
@@ -529,18 +575,18 @@ async function cloud(method='GET',body){
  const response=await fetch('/api/workspace',{method,cache:'no-store',headers:{Authorization:'Bearer '+(pin||''),'Content-Type':'application/json'},...(body?{body:JSON.stringify(body)}:{})});
  const result=await response.json();if(!response.ok)throw Error(result.error||'Cloud connection failed');return result;
 }
-let initial;
-try{initial=(await cloud()).data;sessionStorage.setItem('dvCloudPin',pin);}
+let initial,defaultUPI='';
+try{const workspace=await cloud();initial=workspace.data;defaultUPI=workspace.defaultUPI||'';sessionStorage.setItem('dvCloudPin',pin);}
 catch(err){sessionStorage.removeItem('dvCloudPin');document.body.innerHTML='<main style="padding:40px">Unable to open cloud workspace. Check your PIN and Vercel database settings. <button onclick="location.reload()">Try again</button></main>';document.body.style.visibility='visible';return;}
 document.body.style.visibility='visible';
 
 let docsReady,invoicePDF,canvaExport;
 function initDocuments(){
  if(!docsReady)docsReady=new Promise((resolve,reject)=>{
-  const node=document.createElement('script');node.src='documents-a3c2e3eb35.js';node.fetchPriority='low';
+  const node=document.createElement('script');node.src='documents-7abe17c3f2.js';node.fetchPriority='low';
   node.onload=()=>{
    try{
-    ({invoicePDF,canvaExport}=window.dvInvoiceTools({$,modal,clock,coinText,date,due,duration,e,earned,exportFile,gross,isDemo,money,paid,productName,rewardLine,stamp,status,total,usedDiscount}));
+    ({invoicePDF,canvaExport}=window.dvInvoiceTools({$,modal,clock,coinText,date,due,duration,e,earned,exportFile,gross,isDemo,money,paid,productName,rewardLine,stamp,status,total,usedDiscount,invoiceZip,paymentIntent,qrMatrix,qrPng,invoiceUPI}));
     resolve()
    }catch(err){docsReady=null;node.remove();reject(err)}
   };node.onerror=()=>{docsReady=null;node.remove();reject(new Error('Invoice tools are unavailable. Reconnect and try again.'))};
@@ -549,6 +595,1376 @@ function initDocuments(){
  return docsReady;
 }
 function prefetchDocs(){initDocuments().catch(()=>{})}
+
+/* QRCode for JavaScript, Copyright (c) 2009 Kazuhiko Arase.
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions: The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software. THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE. */
+const OfflineQRCode=(()=>{
+ const modules={},cache={};
+ function load(n){if(!cache[n]){const module={exports:{}};cache[n]=module;modules[n](module,load)}return cache[n].exports}
+modules['./QR8bitByte']=function(module,require){
+var QRMode = require('./QRMode');
+
+function QR8bitByte(data) {
+	this.mode = QRMode.MODE_8BIT_BYTE;
+	this.data = data;
+}
+
+QR8bitByte.prototype = {
+
+	getLength : function() {
+		return this.data.length;
+	},
+	
+	write : function(buffer) {
+		for (var i = 0; i < this.data.length; i++) {
+			// not JIS ...
+			buffer.put(this.data.charCodeAt(i), 8);
+		}
+	}
+};
+
+module.exports = QR8bitByte;
+
+};
+modules['./QRBitBuffer']=function(module,require){
+function QRBitBuffer() {
+	this.buffer = [];
+	this.length = 0;
+}
+
+QRBitBuffer.prototype = {
+
+	get : function(index) {
+		var bufIndex = Math.floor(index / 8);
+		return ( (this.buffer[bufIndex] >>> (7 - index % 8) ) & 1) == 1;
+	},
+	
+	put : function(num, length) {
+		for (var i = 0; i < length; i++) {
+			this.putBit( ( (num >>> (length - i - 1) ) & 1) == 1);
+		}
+	},
+	
+	getLengthInBits : function() {
+		return this.length;
+	},
+	
+	putBit : function(bit) {
+	
+		var bufIndex = Math.floor(this.length / 8);
+		if (this.buffer.length <= bufIndex) {
+			this.buffer.push(0);
+		}
+	
+		if (bit) {
+			this.buffer[bufIndex] |= (0x80 >>> (this.length % 8) );
+		}
+	
+		this.length++;
+	}
+};
+
+module.exports = QRBitBuffer;
+
+};
+modules['./QRErrorCorrectLevel']=function(module,require){
+module.exports = {
+	L : 1,
+	M : 0,
+	Q : 3,
+	H : 2
+};
+
+
+};
+modules['./QRMaskPattern']=function(module,require){
+module.exports = {
+	PATTERN000 : 0,
+	PATTERN001 : 1,
+	PATTERN010 : 2,
+	PATTERN011 : 3,
+	PATTERN100 : 4,
+	PATTERN101 : 5,
+	PATTERN110 : 6,
+	PATTERN111 : 7
+};
+
+};
+modules['./QRMath']=function(module,require){
+var QRMath = {
+
+	glog : function(n) {
+	
+		if (n < 1) {
+			throw new Error("glog(" + n + ")");
+		}
+		
+		return QRMath.LOG_TABLE[n];
+	},
+	
+	gexp : function(n) {
+	
+		while (n < 0) {
+			n += 255;
+		}
+	
+		while (n >= 256) {
+			n -= 255;
+		}
+	
+		return QRMath.EXP_TABLE[n];
+	},
+	
+	EXP_TABLE : new Array(256),
+	
+	LOG_TABLE : new Array(256)
+
+};
+	
+for (var i = 0; i < 8; i++) {
+	QRMath.EXP_TABLE[i] = 1 << i;
+}
+for (var i = 8; i < 256; i++) {
+	QRMath.EXP_TABLE[i] = QRMath.EXP_TABLE[i - 4]
+		^ QRMath.EXP_TABLE[i - 5]
+		^ QRMath.EXP_TABLE[i - 6]
+		^ QRMath.EXP_TABLE[i - 8];
+}
+for (var i = 0; i < 255; i++) {
+	QRMath.LOG_TABLE[QRMath.EXP_TABLE[i] ] = i;
+}
+
+module.exports = QRMath;
+
+};
+modules['./QRMode']=function(module,require){
+module.exports = {
+    MODE_NUMBER :       1 << 0,
+    MODE_ALPHA_NUM :    1 << 1,
+    MODE_8BIT_BYTE :    1 << 2,
+    MODE_KANJI :        1 << 3
+};
+
+};
+modules['./QRPolynomial']=function(module,require){
+var QRMath = require('./QRMath');
+
+function QRPolynomial(num, shift) {
+	if (num.length === undefined) {
+		throw new Error(num.length + "/" + shift);
+	}
+
+	var offset = 0;
+
+	while (offset < num.length && num[offset] === 0) {
+		offset++;
+	}
+
+	this.num = new Array(num.length - offset + shift);
+	for (var i = 0; i < num.length - offset; i++) {
+		this.num[i] = num[i + offset];
+	}
+}
+
+QRPolynomial.prototype = {
+
+	get : function(index) {
+		return this.num[index];
+	},
+	
+	getLength : function() {
+		return this.num.length;
+	},
+	
+	multiply : function(e) {
+	
+		var num = new Array(this.getLength() + e.getLength() - 1);
+	
+		for (var i = 0; i < this.getLength(); i++) {
+			for (var j = 0; j < e.getLength(); j++) {
+				num[i + j] ^= QRMath.gexp(QRMath.glog(this.get(i) ) + QRMath.glog(e.get(j) ) );
+			}
+		}
+	
+		return new QRPolynomial(num, 0);
+	},
+	
+	mod : function(e) {
+	
+		if (this.getLength() - e.getLength() < 0) {
+			return this;
+		}
+	
+		var ratio = QRMath.glog(this.get(0) ) - QRMath.glog(e.get(0) );
+	
+		var num = new Array(this.getLength() );
+		
+		for (var i = 0; i < this.getLength(); i++) {
+			num[i] = this.get(i);
+		}
+		
+		for (var x = 0; x < e.getLength(); x++) {
+			num[x] ^= QRMath.gexp(QRMath.glog(e.get(x) ) + ratio);
+		}
+	
+		// recursive call
+		return new QRPolynomial(num, 0).mod(e);
+	}
+};
+
+module.exports = QRPolynomial;
+
+};
+modules['./QRRSBlock']=function(module,require){
+var QRErrorCorrectLevel = require('./QRErrorCorrectLevel');
+
+function QRRSBlock(totalCount, dataCount) {
+	this.totalCount = totalCount;
+	this.dataCount  = dataCount;
+}
+
+QRRSBlock.RS_BLOCK_TABLE = [
+
+	// L
+	// M
+	// Q
+	// H
+
+	// 1
+	[1, 26, 19],
+	[1, 26, 16],
+	[1, 26, 13],
+	[1, 26, 9],
+	
+	// 2
+	[1, 44, 34],
+	[1, 44, 28],
+	[1, 44, 22],
+	[1, 44, 16],
+
+	// 3
+	[1, 70, 55],
+	[1, 70, 44],
+	[2, 35, 17],
+	[2, 35, 13],
+
+	// 4		
+	[1, 100, 80],
+	[2, 50, 32],
+	[2, 50, 24],
+	[4, 25, 9],
+	
+	// 5
+	[1, 134, 108],
+	[2, 67, 43],
+	[2, 33, 15, 2, 34, 16],
+	[2, 33, 11, 2, 34, 12],
+	
+	// 6
+	[2, 86, 68],
+	[4, 43, 27],
+	[4, 43, 19],
+	[4, 43, 15],
+	
+	// 7		
+	[2, 98, 78],
+	[4, 49, 31],
+	[2, 32, 14, 4, 33, 15],
+	[4, 39, 13, 1, 40, 14],
+	
+	// 8
+	[2, 121, 97],
+	[2, 60, 38, 2, 61, 39],
+	[4, 40, 18, 2, 41, 19],
+	[4, 40, 14, 2, 41, 15],
+	
+	// 9
+	[2, 146, 116],
+	[3, 58, 36, 2, 59, 37],
+	[4, 36, 16, 4, 37, 17],
+	[4, 36, 12, 4, 37, 13],
+	
+	// 10		
+	[2, 86, 68, 2, 87, 69],
+	[4, 69, 43, 1, 70, 44],
+	[6, 43, 19, 2, 44, 20],
+	[6, 43, 15, 2, 44, 16],
+
+	// 11
+	[4, 101, 81],
+	[1, 80, 50, 4, 81, 51],
+	[4, 50, 22, 4, 51, 23],
+	[3, 36, 12, 8, 37, 13],
+
+	// 12
+	[2, 116, 92, 2, 117, 93],
+	[6, 58, 36, 2, 59, 37],
+	[4, 46, 20, 6, 47, 21],
+	[7, 42, 14, 4, 43, 15],
+
+	// 13
+	[4, 133, 107],
+	[8, 59, 37, 1, 60, 38],
+	[8, 44, 20, 4, 45, 21],
+	[12, 33, 11, 4, 34, 12],
+
+	// 14
+	[3, 145, 115, 1, 146, 116],
+	[4, 64, 40, 5, 65, 41],
+	[11, 36, 16, 5, 37, 17],
+	[11, 36, 12, 5, 37, 13],
+
+	// 15
+	[5, 109, 87, 1, 110, 88],
+	[5, 65, 41, 5, 66, 42],
+	[5, 54, 24, 7, 55, 25],
+	[11, 36, 12],
+
+	// 16
+	[5, 122, 98, 1, 123, 99],
+	[7, 73, 45, 3, 74, 46],
+	[15, 43, 19, 2, 44, 20],
+	[3, 45, 15, 13, 46, 16],
+
+	// 17
+	[1, 135, 107, 5, 136, 108],
+	[10, 74, 46, 1, 75, 47],
+	[1, 50, 22, 15, 51, 23],
+	[2, 42, 14, 17, 43, 15],
+
+	// 18
+	[5, 150, 120, 1, 151, 121],
+	[9, 69, 43, 4, 70, 44],
+	[17, 50, 22, 1, 51, 23],
+	[2, 42, 14, 19, 43, 15],
+
+	// 19
+	[3, 141, 113, 4, 142, 114],
+	[3, 70, 44, 11, 71, 45],
+	[17, 47, 21, 4, 48, 22],
+	[9, 39, 13, 16, 40, 14],
+
+	// 20
+	[3, 135, 107, 5, 136, 108],
+	[3, 67, 41, 13, 68, 42],
+	[15, 54, 24, 5, 55, 25],
+	[15, 43, 15, 10, 44, 16],
+
+	// 21
+	[4, 144, 116, 4, 145, 117],
+	[17, 68, 42],
+	[17, 50, 22, 6, 51, 23],
+	[19, 46, 16, 6, 47, 17],
+
+	// 22
+	[2, 139, 111, 7, 140, 112],
+	[17, 74, 46],
+	[7, 54, 24, 16, 55, 25],
+	[34, 37, 13],
+
+	// 23
+	[4, 151, 121, 5, 152, 122],
+	[4, 75, 47, 14, 76, 48],
+	[11, 54, 24, 14, 55, 25],
+	[16, 45, 15, 14, 46, 16],
+
+	// 24
+	[6, 147, 117, 4, 148, 118],
+	[6, 73, 45, 14, 74, 46],
+	[11, 54, 24, 16, 55, 25],
+	[30, 46, 16, 2, 47, 17],
+
+	// 25
+	[8, 132, 106, 4, 133, 107],
+	[8, 75, 47, 13, 76, 48],
+	[7, 54, 24, 22, 55, 25],
+	[22, 45, 15, 13, 46, 16],
+
+	// 26
+	[10, 142, 114, 2, 143, 115],
+	[19, 74, 46, 4, 75, 47],
+	[28, 50, 22, 6, 51, 23],
+	[33, 46, 16, 4, 47, 17],
+
+	// 27
+	[8, 152, 122, 4, 153, 123],
+	[22, 73, 45, 3, 74, 46],
+	[8, 53, 23, 26, 54, 24],
+	[12, 45, 15, 28, 46, 16],
+
+	// 28
+	[3, 147, 117, 10, 148, 118],
+	[3, 73, 45, 23, 74, 46],
+	[4, 54, 24, 31, 55, 25],
+	[11, 45, 15, 31, 46, 16],
+
+	// 29
+	[7, 146, 116, 7, 147, 117],
+	[21, 73, 45, 7, 74, 46],
+	[1, 53, 23, 37, 54, 24],
+	[19, 45, 15, 26, 46, 16],
+
+	// 30
+	[5, 145, 115, 10, 146, 116],
+	[19, 75, 47, 10, 76, 48],
+	[15, 54, 24, 25, 55, 25],
+	[23, 45, 15, 25, 46, 16],
+
+	// 31
+	[13, 145, 115, 3, 146, 116],
+	[2, 74, 46, 29, 75, 47],
+	[42, 54, 24, 1, 55, 25],
+	[23, 45, 15, 28, 46, 16],
+
+	// 32
+	[17, 145, 115],
+	[10, 74, 46, 23, 75, 47],
+	[10, 54, 24, 35, 55, 25],
+	[19, 45, 15, 35, 46, 16],
+
+	// 33
+	[17, 145, 115, 1, 146, 116],
+	[14, 74, 46, 21, 75, 47],
+	[29, 54, 24, 19, 55, 25],
+	[11, 45, 15, 46, 46, 16],
+
+	// 34
+	[13, 145, 115, 6, 146, 116],
+	[14, 74, 46, 23, 75, 47],
+	[44, 54, 24, 7, 55, 25],
+	[59, 46, 16, 1, 47, 17],
+
+	// 35
+	[12, 151, 121, 7, 152, 122],
+	[12, 75, 47, 26, 76, 48],
+	[39, 54, 24, 14, 55, 25],
+	[22, 45, 15, 41, 46, 16],
+
+	// 36
+	[6, 151, 121, 14, 152, 122],
+	[6, 75, 47, 34, 76, 48],
+	[46, 54, 24, 10, 55, 25],
+	[2, 45, 15, 64, 46, 16],
+
+	// 37
+	[17, 152, 122, 4, 153, 123],
+	[29, 74, 46, 14, 75, 47],
+	[49, 54, 24, 10, 55, 25],
+	[24, 45, 15, 46, 46, 16],
+
+	// 38
+	[4, 152, 122, 18, 153, 123],
+	[13, 74, 46, 32, 75, 47],
+	[48, 54, 24, 14, 55, 25],
+	[42, 45, 15, 32, 46, 16],
+
+	// 39
+	[20, 147, 117, 4, 148, 118],
+	[40, 75, 47, 7, 76, 48],
+	[43, 54, 24, 22, 55, 25],
+	[10, 45, 15, 67, 46, 16],
+
+	// 40
+	[19, 148, 118, 6, 149, 119],
+	[18, 75, 47, 31, 76, 48],
+	[34, 54, 24, 34, 55, 25],
+	[20, 45, 15, 61, 46, 16]
+];
+
+QRRSBlock.getRSBlocks = function(typeNumber, errorCorrectLevel) {
+	
+	var rsBlock = QRRSBlock.getRsBlockTable(typeNumber, errorCorrectLevel);
+	
+	if (rsBlock === undefined) {
+		throw new Error("bad rs block @ typeNumber:" + typeNumber + "/errorCorrectLevel:" + errorCorrectLevel);
+	}
+
+	var length = rsBlock.length / 3;
+	
+	var list = [];
+	
+	for (var i = 0; i < length; i++) {
+
+		var count = rsBlock[i * 3 + 0];
+		var totalCount = rsBlock[i * 3 + 1];
+		var dataCount  = rsBlock[i * 3 + 2];
+
+		for (var j = 0; j < count; j++) {
+			list.push(new QRRSBlock(totalCount, dataCount) );	
+		}
+	}
+	
+	return list;
+};
+
+QRRSBlock.getRsBlockTable = function(typeNumber, errorCorrectLevel) {
+
+	switch(errorCorrectLevel) {
+	case QRErrorCorrectLevel.L :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 0];
+	case QRErrorCorrectLevel.M :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 1];
+	case QRErrorCorrectLevel.Q :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 2];
+	case QRErrorCorrectLevel.H :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 3];
+	default :
+		return undefined;
+	}
+};
+
+module.exports = QRRSBlock;
+
+};
+modules['./QRUtil']=function(module,require){
+var QRMode = require('./QRMode');
+var QRPolynomial = require('./QRPolynomial');
+var QRMath = require('./QRMath');
+var QRMaskPattern = require('./QRMaskPattern');
+
+var QRUtil = {
+
+    PATTERN_POSITION_TABLE : [
+        [],
+        [6, 18],
+        [6, 22],
+        [6, 26],
+        [6, 30],
+        [6, 34],
+        [6, 22, 38],
+        [6, 24, 42],
+        [6, 26, 46],
+        [6, 28, 50],
+        [6, 30, 54],        
+        [6, 32, 58],
+        [6, 34, 62],
+        [6, 26, 46, 66],
+        [6, 26, 48, 70],
+        [6, 26, 50, 74],
+        [6, 30, 54, 78],
+        [6, 30, 56, 82],
+        [6, 30, 58, 86],
+        [6, 34, 62, 90],
+        [6, 28, 50, 72, 94],
+        [6, 26, 50, 74, 98],
+        [6, 30, 54, 78, 102],
+        [6, 28, 54, 80, 106],
+        [6, 32, 58, 84, 110],
+        [6, 30, 58, 86, 114],
+        [6, 34, 62, 90, 118],
+        [6, 26, 50, 74, 98, 122],
+        [6, 30, 54, 78, 102, 126],
+        [6, 26, 52, 78, 104, 130],
+        [6, 30, 56, 82, 108, 134],
+        [6, 34, 60, 86, 112, 138],
+        [6, 30, 58, 86, 114, 142],
+        [6, 34, 62, 90, 118, 146],
+        [6, 30, 54, 78, 102, 126, 150],
+        [6, 24, 50, 76, 102, 128, 154],
+        [6, 28, 54, 80, 106, 132, 158],
+        [6, 32, 58, 84, 110, 136, 162],
+        [6, 26, 54, 82, 110, 138, 166],
+        [6, 30, 58, 86, 114, 142, 170]
+    ],
+
+    G15 : (1 << 10) | (1 << 8) | (1 << 5) | (1 << 4) | (1 << 2) | (1 << 1) | (1 << 0),
+    G18 : (1 << 12) | (1 << 11) | (1 << 10) | (1 << 9) | (1 << 8) | (1 << 5) | (1 << 2) | (1 << 0),
+    G15_MASK : (1 << 14) | (1 << 12) | (1 << 10)    | (1 << 4) | (1 << 1),
+
+    getBCHTypeInfo : function(data) {
+        var d = data << 10;
+        while (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G15) >= 0) {
+            d ^= (QRUtil.G15 << (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G15) ) );    
+        }
+        return ( (data << 10) | d) ^ QRUtil.G15_MASK;
+    },
+
+    getBCHTypeNumber : function(data) {
+        var d = data << 12;
+        while (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G18) >= 0) {
+            d ^= (QRUtil.G18 << (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G18) ) );    
+        }
+        return (data << 12) | d;
+    },
+
+    getBCHDigit : function(data) {
+
+        var digit = 0;
+
+        while (data !== 0) {
+            digit++;
+            data >>>= 1;
+        }
+
+        return digit;
+    },
+
+    getPatternPosition : function(typeNumber) {
+        return QRUtil.PATTERN_POSITION_TABLE[typeNumber - 1];
+    },
+
+    getMask : function(maskPattern, i, j) {
+        
+        switch (maskPattern) {
+            
+        case QRMaskPattern.PATTERN000 : return (i + j) % 2 === 0;
+        case QRMaskPattern.PATTERN001 : return i % 2 === 0;
+        case QRMaskPattern.PATTERN010 : return j % 3 === 0;
+        case QRMaskPattern.PATTERN011 : return (i + j) % 3 === 0;
+        case QRMaskPattern.PATTERN100 : return (Math.floor(i / 2) + Math.floor(j / 3) ) % 2 === 0;
+        case QRMaskPattern.PATTERN101 : return (i * j) % 2 + (i * j) % 3 === 0;
+        case QRMaskPattern.PATTERN110 : return ( (i * j) % 2 + (i * j) % 3) % 2 === 0;
+        case QRMaskPattern.PATTERN111 : return ( (i * j) % 3 + (i + j) % 2) % 2 === 0;
+
+        default :
+            throw new Error("bad maskPattern:" + maskPattern);
+        }
+    },
+
+    getErrorCorrectPolynomial : function(errorCorrectLength) {
+
+        var a = new QRPolynomial([1], 0);
+
+        for (var i = 0; i < errorCorrectLength; i++) {
+            a = a.multiply(new QRPolynomial([1, QRMath.gexp(i)], 0) );
+        }
+
+        return a;
+    },
+
+    getLengthInBits : function(mode, type) {
+
+        if (1 <= type && type < 10) {
+
+            // 1 - 9
+
+            switch(mode) {
+            case QRMode.MODE_NUMBER     : return 10;
+            case QRMode.MODE_ALPHA_NUM  : return 9;
+            case QRMode.MODE_8BIT_BYTE  : return 8;
+            case QRMode.MODE_KANJI      : return 8;
+            default :
+                throw new Error("mode:" + mode);
+            }
+
+        } else if (type < 27) {
+
+            // 10 - 26
+
+            switch(mode) {
+            case QRMode.MODE_NUMBER     : return 12;
+            case QRMode.MODE_ALPHA_NUM  : return 11;
+            case QRMode.MODE_8BIT_BYTE  : return 16;
+            case QRMode.MODE_KANJI      : return 10;
+            default :
+                throw new Error("mode:" + mode);
+            }
+
+        } else if (type < 41) {
+
+            // 27 - 40
+
+            switch(mode) {
+            case QRMode.MODE_NUMBER     : return 14;
+            case QRMode.MODE_ALPHA_NUM  : return 13;
+            case QRMode.MODE_8BIT_BYTE  : return 16;
+            case QRMode.MODE_KANJI      : return 12;
+            default :
+                throw new Error("mode:" + mode);
+            }
+
+        } else {
+            throw new Error("type:" + type);
+        }
+    },
+
+    getLostPoint : function(qrCode) {
+        
+        var moduleCount = qrCode.getModuleCount();
+        var lostPoint = 0;
+        var row = 0; 
+        var col = 0;
+
+        
+        // LEVEL1
+        
+        for (row = 0; row < moduleCount; row++) {
+
+            for (col = 0; col < moduleCount; col++) {
+
+                var sameCount = 0;
+                var dark = qrCode.isDark(row, col);
+
+                for (var r = -1; r <= 1; r++) {
+
+                    if (row + r < 0 || moduleCount <= row + r) {
+                        continue;
+                    }
+
+                    for (var c = -1; c <= 1; c++) {
+
+                        if (col + c < 0 || moduleCount <= col + c) {
+                            continue;
+                        }
+
+                        if (r === 0 && c === 0) {
+                            continue;
+                        }
+
+                        if (dark === qrCode.isDark(row + r, col + c) ) {
+                            sameCount++;
+                        }
+                    }
+                }
+
+                if (sameCount > 5) {
+                    lostPoint += (3 + sameCount - 5);
+                }
+            }
+        }
+
+        // LEVEL2
+
+        for (row = 0; row < moduleCount - 1; row++) {
+            for (col = 0; col < moduleCount - 1; col++) {
+                var count = 0;
+                if (qrCode.isDark(row,     col    ) ) count++;
+                if (qrCode.isDark(row + 1, col    ) ) count++;
+                if (qrCode.isDark(row,     col + 1) ) count++;
+                if (qrCode.isDark(row + 1, col + 1) ) count++;
+                if (count === 0 || count === 4) {
+                    lostPoint += 3;
+                }
+            }
+        }
+
+        // LEVEL3
+
+        for (row = 0; row < moduleCount; row++) {
+            for (col = 0; col < moduleCount - 6; col++) {
+                if (qrCode.isDark(row, col) && 
+                        !qrCode.isDark(row, col + 1) && 
+                         qrCode.isDark(row, col + 2) && 
+                         qrCode.isDark(row, col + 3) && 
+                         qrCode.isDark(row, col + 4) && 
+                        !qrCode.isDark(row, col + 5) && 
+                         qrCode.isDark(row, col + 6) ) {
+                    lostPoint += 40;
+                }
+            }
+        }
+
+        for (col = 0; col < moduleCount; col++) {
+            for (row = 0; row < moduleCount - 6; row++) {
+                if (qrCode.isDark(row, col) &&
+                        !qrCode.isDark(row + 1, col) &&
+                         qrCode.isDark(row + 2, col) &&
+                         qrCode.isDark(row + 3, col) &&
+                         qrCode.isDark(row + 4, col) &&
+                        !qrCode.isDark(row + 5, col) &&
+                         qrCode.isDark(row + 6, col) ) {
+                    lostPoint += 40;
+                }
+            }
+        }
+
+        // LEVEL4
+        
+        var darkCount = 0;
+
+        for (col = 0; col < moduleCount; col++) {
+            for (row = 0; row < moduleCount; row++) {
+                if (qrCode.isDark(row, col) ) {
+                    darkCount++;
+                }
+            }
+        }
+        
+        var ratio = Math.abs(100 * darkCount / moduleCount / moduleCount - 50) / 5;
+        lostPoint += ratio * 10;
+
+        return lostPoint;       
+    }
+
+};
+
+module.exports = QRUtil;
+
+};
+modules['./index']=function(module,require){
+//---------------------------------------------------------------------
+// QRCode for JavaScript
+//
+// Copyright (c) 2009 Kazuhiko Arase
+//
+// URL: http://www.d-project.com/
+//
+// Licensed under the MIT license:
+//   http://www.opensource.org/licenses/mit-license.php
+//
+// The word "QR Code" is registered trademark of 
+// DENSO WAVE INCORPORATED
+//   http://www.denso-wave.com/qrcode/faqpatent-e.html
+//
+//---------------------------------------------------------------------
+// Modified to work in node for this project (and some refactoring)
+//---------------------------------------------------------------------
+
+var QR8bitByte = require('./QR8bitByte');
+var QRUtil = require('./QRUtil');
+var QRPolynomial = require('./QRPolynomial');
+var QRRSBlock = require('./QRRSBlock');
+var QRBitBuffer = require('./QRBitBuffer');
+
+function QRCode(typeNumber, errorCorrectLevel) {
+	this.typeNumber = typeNumber;
+	this.errorCorrectLevel = errorCorrectLevel;
+	this.modules = null;
+	this.moduleCount = 0;
+	this.dataCache = null;
+	this.dataList = [];
+}
+
+QRCode.prototype = {
+	
+	addData : function(data) {
+		var newData = new QR8bitByte(data);
+		this.dataList.push(newData);
+		this.dataCache = null;
+	},
+	
+	isDark : function(row, col) {
+		if (row < 0 || this.moduleCount <= row || col < 0 || this.moduleCount <= col) {
+			throw new Error(row + "," + col);
+		}
+		return this.modules[row][col];
+	},
+
+	getModuleCount : function() {
+		return this.moduleCount;
+	},
+	
+	make : function() {
+		// Calculate automatically typeNumber if provided is < 1
+		if (this.typeNumber < 1 ){
+			var typeNumber = 1;
+			for (typeNumber = 1; typeNumber < 40; typeNumber++) {
+				var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, this.errorCorrectLevel);
+
+				var buffer = new QRBitBuffer();
+				var totalDataCount = 0;
+				for (var i = 0; i < rsBlocks.length; i++) {
+					totalDataCount += rsBlocks[i].dataCount;
+				}
+
+				for (var x = 0; x < this.dataList.length; x++) {
+					var data = this.dataList[x];
+					buffer.put(data.mode, 4);
+					buffer.put(data.getLength(), QRUtil.getLengthInBits(data.mode, typeNumber) );
+					data.write(buffer);
+				}
+				if (buffer.getLengthInBits() <= totalDataCount * 8)
+					break;
+			}
+			this.typeNumber = typeNumber;
+		}
+		this.makeImpl(false, this.getBestMaskPattern() );
+	},
+	
+	makeImpl : function(test, maskPattern) {
+		
+		this.moduleCount = this.typeNumber * 4 + 17;
+		this.modules = new Array(this.moduleCount);
+		
+		for (var row = 0; row < this.moduleCount; row++) {
+			
+			this.modules[row] = new Array(this.moduleCount);
+			
+			for (var col = 0; col < this.moduleCount; col++) {
+				this.modules[row][col] = null;//(col + row) % 3;
+			}
+		}
+	
+		this.setupPositionProbePattern(0, 0);
+		this.setupPositionProbePattern(this.moduleCount - 7, 0);
+		this.setupPositionProbePattern(0, this.moduleCount - 7);
+		this.setupPositionAdjustPattern();
+		this.setupTimingPattern();
+		this.setupTypeInfo(test, maskPattern);
+		
+		if (this.typeNumber >= 7) {
+			this.setupTypeNumber(test);
+		}
+	
+		if (this.dataCache === null) {
+			this.dataCache = QRCode.createData(this.typeNumber, this.errorCorrectLevel, this.dataList);
+		}
+	
+		this.mapData(this.dataCache, maskPattern);
+	},
+
+	setupPositionProbePattern : function(row, col)  {
+		
+		for (var r = -1; r <= 7; r++) {
+			
+			if (row + r <= -1 || this.moduleCount <= row + r) continue;
+			
+			for (var c = -1; c <= 7; c++) {
+				
+				if (col + c <= -1 || this.moduleCount <= col + c) continue;
+				
+				if ( (0 <= r && r <= 6 && (c === 0 || c === 6) ) || 
+                     (0 <= c && c <= 6 && (r === 0 || r === 6) ) || 
+                     (2 <= r && r <= 4 && 2 <= c && c <= 4) ) {
+					this.modules[row + r][col + c] = true;
+				} else {
+					this.modules[row + r][col + c] = false;
+				}
+			}		
+		}		
+	},
+	
+	getBestMaskPattern : function() {
+	
+		var minLostPoint = 0;
+		var pattern = 0;
+	
+		for (var i = 0; i < 8; i++) {
+			
+			this.makeImpl(true, i);
+	
+			var lostPoint = QRUtil.getLostPoint(this);
+	
+			if (i === 0 || minLostPoint >  lostPoint) {
+				minLostPoint = lostPoint;
+				pattern = i;
+			}
+		}
+	
+		return pattern;
+	},
+	
+	createMovieClip : function(target_mc, instance_name, depth) {
+	
+		var qr_mc = target_mc.createEmptyMovieClip(instance_name, depth);
+		var cs = 1;
+	
+		this.make();
+
+		for (var row = 0; row < this.modules.length; row++) {
+			
+			var y = row * cs;
+			
+			for (var col = 0; col < this.modules[row].length; col++) {
+	
+				var x = col * cs;
+				var dark = this.modules[row][col];
+			
+				if (dark) {
+					qr_mc.beginFill(0, 100);
+					qr_mc.moveTo(x, y);
+					qr_mc.lineTo(x + cs, y);
+					qr_mc.lineTo(x + cs, y + cs);
+					qr_mc.lineTo(x, y + cs);
+					qr_mc.endFill();
+				}
+			}
+		}
+		
+		return qr_mc;
+	},
+
+	setupTimingPattern : function() {
+		
+		for (var r = 8; r < this.moduleCount - 8; r++) {
+			if (this.modules[r][6] !== null) {
+				continue;
+			}
+			this.modules[r][6] = (r % 2 === 0);
+		}
+	
+		for (var c = 8; c < this.moduleCount - 8; c++) {
+			if (this.modules[6][c] !== null) {
+				continue;
+			}
+			this.modules[6][c] = (c % 2 === 0);
+		}
+	},
+	
+	setupPositionAdjustPattern : function() {
+	
+		var pos = QRUtil.getPatternPosition(this.typeNumber);
+		
+		for (var i = 0; i < pos.length; i++) {
+		
+			for (var j = 0; j < pos.length; j++) {
+			
+				var row = pos[i];
+				var col = pos[j];
+				
+				if (this.modules[row][col] !== null) {
+					continue;
+				}
+				
+				for (var r = -2; r <= 2; r++) {
+				
+					for (var c = -2; c <= 2; c++) {
+					
+						if (Math.abs(r) === 2 || 
+                            Math.abs(c) === 2 ||
+                            (r === 0 && c === 0) ) {
+							this.modules[row + r][col + c] = true;
+						} else {
+							this.modules[row + r][col + c] = false;
+						}
+					}
+				}
+			}
+		}
+	},
+	
+	setupTypeNumber : function(test) {
+	
+		var bits = QRUtil.getBCHTypeNumber(this.typeNumber);
+        var mod;
+	
+		for (var i = 0; i < 18; i++) {
+			mod = (!test && ( (bits >> i) & 1) === 1);
+			this.modules[Math.floor(i / 3)][i % 3 + this.moduleCount - 8 - 3] = mod;
+		}
+	
+		for (var x = 0; x < 18; x++) {
+			mod = (!test && ( (bits >> x) & 1) === 1);
+			this.modules[x % 3 + this.moduleCount - 8 - 3][Math.floor(x / 3)] = mod;
+		}
+	},
+	
+	setupTypeInfo : function(test, maskPattern) {
+	
+		var data = (this.errorCorrectLevel << 3) | maskPattern;
+		var bits = QRUtil.getBCHTypeInfo(data);
+        var mod;
+	
+		// vertical		
+		for (var v = 0; v < 15; v++) {
+	
+			mod = (!test && ( (bits >> v) & 1) === 1);
+	
+			if (v < 6) {
+				this.modules[v][8] = mod;
+			} else if (v < 8) {
+				this.modules[v + 1][8] = mod;
+			} else {
+				this.modules[this.moduleCount - 15 + v][8] = mod;
+			}
+		}
+	
+		// horizontal
+		for (var h = 0; h < 15; h++) {
+	
+			mod = (!test && ( (bits >> h) & 1) === 1);
+			
+			if (h < 8) {
+				this.modules[8][this.moduleCount - h - 1] = mod;
+			} else if (h < 9) {
+				this.modules[8][15 - h - 1 + 1] = mod;
+			} else {
+				this.modules[8][15 - h - 1] = mod;
+			}
+		}
+	
+		// fixed module
+		this.modules[this.moduleCount - 8][8] = (!test);
+	
+	},
+	
+	mapData : function(data, maskPattern) {
+		
+		var inc = -1;
+		var row = this.moduleCount - 1;
+		var bitIndex = 7;
+		var byteIndex = 0;
+		
+		for (var col = this.moduleCount - 1; col > 0; col -= 2) {
+	
+			if (col === 6) col--;
+	
+			while (true) {
+	
+				for (var c = 0; c < 2; c++) {
+					
+					if (this.modules[row][col - c] === null) {
+						
+						var dark = false;
+	
+						if (byteIndex < data.length) {
+							dark = ( ( (data[byteIndex] >>> bitIndex) & 1) === 1);
+						}
+	
+						var mask = QRUtil.getMask(maskPattern, row, col - c);
+	
+						if (mask) {
+							dark = !dark;
+						}
+						
+						this.modules[row][col - c] = dark;
+						bitIndex--;
+	
+						if (bitIndex === -1) {
+							byteIndex++;
+							bitIndex = 7;
+						}
+					}
+				}
+								
+				row += inc;
+	
+				if (row < 0 || this.moduleCount <= row) {
+					row -= inc;
+					inc = -inc;
+					break;
+				}
+			}
+		}
+		
+	}
+
+};
+
+QRCode.PAD0 = 0xEC;
+QRCode.PAD1 = 0x11;
+
+QRCode.createData = function(typeNumber, errorCorrectLevel, dataList) {
+	
+	var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, errorCorrectLevel);
+	
+	var buffer = new QRBitBuffer();
+	
+	for (var i = 0; i < dataList.length; i++) {
+		var data = dataList[i];
+		buffer.put(data.mode, 4);
+		buffer.put(data.getLength(), QRUtil.getLengthInBits(data.mode, typeNumber) );
+		data.write(buffer);
+	}
+
+	// calc num max data.
+	var totalDataCount = 0;
+	for (var x = 0; x < rsBlocks.length; x++) {
+		totalDataCount += rsBlocks[x].dataCount;
+	}
+
+	if (buffer.getLengthInBits() > totalDataCount * 8) {
+		throw new Error("code length overflow. (" + 
+            buffer.getLengthInBits() + 
+            ">" +  
+            totalDataCount * 8 + 
+            ")");
+	}
+
+	// end code
+	if (buffer.getLengthInBits() + 4 <= totalDataCount * 8) {
+		buffer.put(0, 4);
+	}
+
+	// padding
+	while (buffer.getLengthInBits() % 8 !== 0) {
+		buffer.putBit(false);
+	}
+
+	// padding
+	while (true) {
+		
+		if (buffer.getLengthInBits() >= totalDataCount * 8) {
+			break;
+		}
+		buffer.put(QRCode.PAD0, 8);
+		
+		if (buffer.getLengthInBits() >= totalDataCount * 8) {
+			break;
+		}
+		buffer.put(QRCode.PAD1, 8);
+	}
+
+	return QRCode.createBytes(buffer, rsBlocks);
+};
+
+QRCode.createBytes = function(buffer, rsBlocks) {
+
+	var offset = 0;
+	
+	var maxDcCount = 0;
+	var maxEcCount = 0;
+	
+	var dcdata = new Array(rsBlocks.length);
+	var ecdata = new Array(rsBlocks.length);
+	
+	for (var r = 0; r < rsBlocks.length; r++) {
+
+		var dcCount = rsBlocks[r].dataCount;
+		var ecCount = rsBlocks[r].totalCount - dcCount;
+
+		maxDcCount = Math.max(maxDcCount, dcCount);
+		maxEcCount = Math.max(maxEcCount, ecCount);
+		
+		dcdata[r] = new Array(dcCount);
+		
+		for (var i = 0; i < dcdata[r].length; i++) {
+			dcdata[r][i] = 0xff & buffer.buffer[i + offset];
+		}
+		offset += dcCount;
+		
+		var rsPoly = QRUtil.getErrorCorrectPolynomial(ecCount);
+		var rawPoly = new QRPolynomial(dcdata[r], rsPoly.getLength() - 1);
+
+		var modPoly = rawPoly.mod(rsPoly);
+		ecdata[r] = new Array(rsPoly.getLength() - 1);
+		for (var x = 0; x < ecdata[r].length; x++) {
+            var modIndex = x + modPoly.getLength() - ecdata[r].length;
+			ecdata[r][x] = (modIndex >= 0)? modPoly.get(modIndex) : 0;
+		}
+
+	}
+	
+	var totalCodeCount = 0;
+	for (var y = 0; y < rsBlocks.length; y++) {
+		totalCodeCount += rsBlocks[y].totalCount;
+	}
+
+	var data = new Array(totalCodeCount);
+	var index = 0;
+
+	for (var z = 0; z < maxDcCount; z++) {
+		for (var s = 0; s < rsBlocks.length; s++) {
+			if (z < dcdata[s].length) {
+				data[index++] = dcdata[s][z];
+			}
+		}
+	}
+
+	for (var xx = 0; xx < maxEcCount; xx++) {
+		for (var t = 0; t < rsBlocks.length; t++) {
+			if (xx < ecdata[t].length) {
+				data[index++] = ecdata[t][xx];
+			}
+		}
+	}
+
+	return data;
+
+};
+
+module.exports = QRCode;
+
+};
+return load('./index')})();
+
+const validUPI=v=>typeof v==='string'&&v.length<=100&&/^[a-z0-9][a-z0-9._-]{1,88}@[a-z0-9][a-z0-9.-]{1,48}$/i.test(v);
+// Retain the original payee on issued bills. A blank snapshot can use the studio's saved ID.
+function invoiceUPI(b){
+ const original=String(b.seller?.upi??'').trim();
+ if(original)return validUPI(original)?original:'';
+ const current=String(db?.profile?.upi??'').trim();
+ return validUPI(current)?current:''
+}
+function qrJump(){
+ const panel=modal.querySelector('.payQR');
+ if(!panel)return;
+ panel.focus({preventScroll:true});
+ panel.scrollIntoView({block:'center',behavior:'auto'})
+}
+function setupQR(b){
+ if(!b||!due(b)||paymentIntent(b))return;
+ const saved=String(db.profile.upi??'').trim(),configured=validUPI(saved);
+ form('Set up invoice QR',`<div class="stack">
+ <div class="summary between"><b>${e(b.id)}</b><span>${money(due(b),true)} due</span></div>
+ <p class="muted">${configured?'Confirm the receiving UPI ID for this invoice. Your profile will stay unchanged.':'Save your receiving UPI ID to your profile. It will appear on this bill, new invoices and open invoices without a UPI ID.'}</p>
+ ${field('Receiving UPI ID','upi',saved,'text','required maxlength="100" autocapitalize="none" spellcheck="false" autocomplete="off" placeholder="name@bank" autofocus','full')}
+ <p class="muted">Check the ID in your UPI app before saving. This creates a payment request for the balance due.</p>
+ </div>`,'Save and show QR','setupQR',b.id)
+}
+function saveQR(b,id){
+ if(!b||!due(b)||paymentIntent(b))fail('Reopen this invoice to check its current payment details.');
+ if(!validUPI(id))fail('Enter your receiving UPI ID in the format name@bank.');
+ if(!validUPI(String(db.profile.upi??'').trim()))Object.assign(db.profile,{upi:id,upiConfigured:true});
+ b.seller={...b.seller,upi:id,upiConfigured:true};
+ commit('UPI QR added.',b);qrJump()
+}
+// The UPI payload has no expiry or hosted redirect. It is independent of the
+// clock and payment deadline. Change the reference only on an explicit reissue
+// or when the invoice amount or payment history changes.
+function requestReference(b,amount){
+ const seed=b.qrKey||Number(b.created||b.at).toString(36);
+ return b.id.replace(/[^a-z0-9]/gi,'')+seed+amount.toString(36)+'P'+b.payments.length
+}
+function saveQRImage(b){
+ const intent=b&&paymentIntent(b);if(!intent)return;
+ exportFile(b.id+'-UPI-INR-'+(due(b)/100).toFixed(2)+'.png',qrPng(qrMatrix(intent)),'image/png',true)
+}
+function newPaymentReference(b){
+ if(!b||!paymentIntent(b)||!requireLatest())return;
+ if(!confirm('Create a new QR reference for '+b.id+'? First check that no payment is pending or already received. Earlier copies may still work.'))return;
+ b.qrKey=uid().slice(0,12);
+ commit('New QR reference created. Share the latest copy.',b);
+ qrJump()
+}
+
+function paymentIntent(b){
+ const id=invoiceUPI(b);
+ if(b.voidAt||due(b)<=0||!validUPI(id))return '';
+ const amount=due(b),reference=requestReference(b,amount);
+ const values={pa:id,pn:b.seller.name||'DV Studio',tr:reference,tn:'Invoice '+b.id,am:(amount/100).toFixed(2),cu:'INR'};
+ return 'upi://pay?'+Object.entries(values).map(([k,v])=>k+'='+encodeURIComponent(v)).join('&')
+}
+function qrMatrix(text,level=0){
+ const qr=new OfflineQRCode(0,level);qr.addData(text);qr.make();
+ const side=qr.getModuleCount()+8,runs=[];
+ for(let row=0;row<side-8;row++)for(let col=0;col<side-8;){
+  if(!qr.isDark(row,col)){col++;continue}
+  let start=col++;
+  while(col<side-8&&qr.isDark(row,col))col++;
+  runs.push([start+4,row+4,col-start])
+ }
+ return {side,runs}
+}
+function qrSvg(q,label){
+ const path=q.runs.map(([x,y,n])=>'M'+x+' '+y+'h'+n+'v1h-'+n+'z').join('');
+ return `<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${e(label)}" viewBox="0 0 ${q.side} ${q.side}" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path d="${path}" fill="#000"/></svg>`
+}
+function qrPng(q){
+ const c=document.createElement('canvas'),scale=10;c.width=c.height=q.side*scale;
+ const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);ctx.fillStyle='#000';
+ for(const [x,y,n] of q.runs)ctx.fillRect(x*scale,y*scale,n*scale,scale);
+ return Uint8Array.from(atob(c.toDataURL('image/png').split(',')[1]),x=>x.charCodeAt(0))
+}
+function upiBlock(b){
+ const intent=paymentIntent(b);if(!intent)return '';
+ return `<section class="payQR" tabindex="-1" aria-label="UPI payment QR">${qrSvg(qrMatrix(intent),'UPI payment for '+b.id)}
+ <div><div class="kicker">SCAN TO PAY · UPI</div>
+ <strong>${money(due(b),true)}</strong><p>${e(invoiceUPI(b))}<br>Ref. ${b.id}</p>
+ <a class="noPrint" href="${e(intent)}">Open UPI app ↗</a>
+ <div class="noPrint qrTools"><button type="button" data-do="saveQRImage" data-id="${e(b.id)}">Save QR</button><button type="button" data-do="newQR" data-id="${e(b.id)}">New reference</button></div>
+ <small class="noPrint qrNote">No expiry timer in DV Studio</small></div></section>`
+}
+
+function invoiceZip(files){
+ const encoder=new TextEncoder(),parts=[],dir=[];
+ let off=0;
+ const bytes=(size,...items)=>{const buf=new Uint8Array(size),view=new DataView(buf.buffer);let ptr=0;
+  for(const n of items){if(Array.isArray(n)){view.setUint32(ptr,n[0],true);ptr+=4}else{view.setUint16(ptr,n,true);ptr+=2}}return buf};
+ const crcTable=Uint32Array.from({length:256},(_,v)=>{for(let i=0;i<8;i++)v=v&1?0xedb88320^(v>>>1):v>>>1;return v});
+ for(const [path,data] of Object.entries(files)){
+  const name=encoder.encode(path),body=data instanceof Uint8Array?data:encoder.encode(data),size=body.length;
+  let crc=0xffffffff;for(const byte of body)crc=crcTable[(crc^byte)&255]^(crc>>>8);crc=(crc^0xffffffff)>>>0;
+  const common=[20,2048,0,0,33,[crc],[size],[size],name.length,0];
+  const head=bytes(30,[0x04034b50],...common);
+  parts.push(head,name,body);dir.push(bytes(46,[0x02014b50],20,...common,0,0,0,[0],[off]),name);
+  off+=head.length+name.length+size;
+ }
+ const count=dir.length/2, length=dir.reduce((s,x)=>s+x.length,0);
+ const all=new Uint8Array(off+length+22);let cursor=0;
+ for(const item of [...parts,...dir,bytes(22,[0x06054b50],0,0,count,count,[length],[off],0)]){all.set(item,cursor);cursor+=item.length}
+ return all;
+}
 
 const orbURL="orb-c1b7029396.webp";
 const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
@@ -576,7 +1992,7 @@ function escapeHTML(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;',
 const e=escapeHTML, key=s=>s.trim().replace(/\s+/g,' ').toLowerCase();
 const methods=['UPI','Bank transfer','Cash','Card','Cheque','Other'];
 function fresh(){
- return {version:1,step:10000,customers:[],seq:0,receipts:0,revision:'',profile:{name:'DV Studio',contact:'',address:'',terms:'',rate:25000,rateVersion:2},bills:[],running:[],visits:[],sites:[]};
+ return {version:1,step:10000,customers:[],seq:0,receipts:0,revision:'',profile:{name:'DV Studio',upi:defaultUPI,upiConfigured:true,contact:'',address:'',terms:'',rate:25000,rateVersion:2},bills:[],running:[],visits:[],sites:[]};
 }
 // IST entries become timestamps. Keep the scheduled end fixed even while paused.
 const planned=(r,t=now())=>r.start>t;
@@ -617,7 +2033,7 @@ function nextBillNo(s){
 function makeBill(s,fields){
  const id=nextBillNo(s);s.seq=Number(id.slice(3));
  const b={created:now(),step:s.step,used:0,contact:'',note:'',deadline:'',extras:[],discount:0,payments:[],seller:{...s.profile},...fields,id};
- register(s,b.client);remember(s,b.site);s.bills.unshift(b);return b;
+ register(s,b.client);if(!b.photo)remember(s,b.site);s.bills.unshift(b);return b;
 }
 function pay(s,b,amount,method,ref,at){
  const id='RC-'+pad(++s.receipts,5);
@@ -640,8 +2056,8 @@ function withAdvances(books,s=db){
 }
 function finish(s,r,at){
  const length=elapsed(r,at),base=charge(r,at);
- const used=Math.max(0,Math.min(r.used||0,allowance(s,r.client,r.id),Math.floor((base-collected(r))/COIN)));
- const b=makeBill(s,{type:'Rental',at,site:r.site,client:r.client,contact:r.contact,base,used,
+ const used=Math.max(0,Math.min(r.used||0,allowance(s,r.client,r.id,giftOf(r)),Math.floor((base-collected(r))/COIN)));
+ const b=makeBill(s,{type:'Rental',at,site:r.site,client:r.client,contact:r.contact,base,used,bonus:giftOf(r),
   deadline:r.deadline||'',payments:r.payments||[],rental:{start:r.start,end:at,length,rate:r.rate},note:r.note});
  s.running=s.running.filter(v=>v.id!==r.id);return b;
 }
@@ -699,11 +2115,14 @@ function validateBackup(s){
  const used=new Set(),unique=x=>id(x)&&!used.has(x)&&used.add(x);
  for(const b of s.bills){
   if(!b||!unique(b.id)||!/^DV-\d+$/.test(b.id)||+b.id.slice(3)>s.seq||!['Sale','Rental'].includes(b.type)||!['site','client','contact','note'].every(k=>str(b[k]))||!integer(b.base)||!integer(b.discount)||!time(b.at)||!time(b.created)||!profile(b.seller)||!validDate(b.deadline)||!Array.isArray(b.extras)||!Array.isArray(b.payments)||!b.extras.every(l=>str(l.name)&&integer(l.cost)))return false;
+  if(b.qrKey!==undefined&&(typeof b.qrKey!=='string'||!/^[a-z0-9]{1,12}$/i.test(b.qrKey)))return false;
+  if(b.bonus!==undefined&&(b.type!=='Rental'||!validGift(b.bonus)))return false;
+  if(b.photo&&(b.type!=='Sale'||b.product!==PHOTO||b.site!==PHOTO||!integer(b.photo.qty)||b.photo.qty<1||b.photo.qty>99999||!integer(b.photo.unit)||b.photo.unit<1||b.photo.qty*b.photo.unit!==b.base))return false;
   if(b.type==='Rental'&&!(b.rental&&time(b.rental.start)&&time(b.rental.end)&&integer(b.rental.length)&&integer(b.rental.rate)))return false;
   if(!b.payments.every(p=>unique(p.id)&&/^RC-\d+$/.test(p.id)&&+p.id.slice(3)<=s.receipts&&integer(p.amount)&&methods.includes(p.method)&&str(p.ref)&&time(p.at)&&time(p.created)&&(!p.voidAt||time(p.voidAt))))return false;
   if(!integer(total(b))||(total(b)<paid(b)&&b.type!=='Rental')||(b.voidAt&&!time(b.voidAt)))return false;
  }
- const rentalExtras=r=>(r.deadline===undefined||validDate(r.deadline))&&(r.used===undefined||integer(r.used))&&
+ const rentalExtras=r=>(r.bonus===undefined||validGift(r.bonus))&&(r.deadline===undefined||validDate(r.deadline))&&(r.used===undefined||integer(r.used))&&
   (r.payments===undefined||Array.isArray(r.payments)&&r.payments.every(p=>p&&unique(p.id)&&/^RC-\d+$/.test(p.id)&&+p.id.slice(3)<=s.receipts&&integer(p.amount)&&p.amount>0&&time(p.at)&&time(p.created)&&methods.includes(p.method)&&str(p.ref)&&(!p.voidAt||time(p.voidAt))));
  return s.running.every(r=>r&&rentalExtras(r)&&unique(r.id)&&str(r.client)&&str(r.contact)&&str(r.note)&&str(r.site)&&time(r.start)&&(r.since===0||time(r.since))&&integer(r.bank)&&integer(r.limit)&&(!r.endAt||time(r.endAt)&&r.endAt>r.start)&&integer(r.rate)&&r.rate>0)&&s.visits.every(v=>unique(v.id)&&str(v.site)&&str(v.user)&&time(v.start)&&integer(v.end)&&integer(v.expire));
 }
@@ -711,8 +2130,60 @@ function validateBackup(s){
 // All monetary values are stored in paise. Customer names act as unique account labels.
 const COIN=200;
 const usedDiscount=b=>(b.used||0)*COIN;
+// Manual rental awards belong to one bill. Keep them separate from payment-based earnings.
+const validGift=n=>Number.isSafeInteger(n)&&n>=0&&n<=100000000;
+const giftOf=b=>b&&!b.voidAt&&validGift(b.bonus)?b.bonus:0;
+const onHold=r=>Math.max(0,(r.used||0)-giftOf(r));
+function readGift(value){
+ const gift=Number(value||0);
+ if(!validGift(gift))fail('Give coins must be a whole number between 0 and 10,00,00,000.');
+ return gift
+}
+function giftInput(f){
+ const value=Number(f.elements.bonus?.value||0);
+ return validGift(value)?value:0
+}
+
 const earned=b=>b.voidAt||!b.step?0:Math.floor(Math.min(paid(b),total(b))/b.step);
-const productName=b=>b.type==='Rental'?'Website rental':b.product==='App build'?'App build':'Website sale';
+const PHOTO='Photoshop photos';
+function photoDetails(qty,unit){
+ const quantity=Number(qty),price=paisa(unit);
+ if(!Number.isSafeInteger(quantity)||quantity<1||quantity>99999)fail('Enter a whole number of photos between 1 and 99,999.');
+ if(!Number.isSafeInteger(price)||price<1)fail('Enter a positive price per photo.');
+ const base=quantity*price;
+ if(!Number.isSafeInteger(base)||base>99999999999)fail('The photo subtotal exceeds the invoice limit.');
+ return {photo:{qty:quantity,unit:price},site:PHOTO,product:PHOTO,base}
+}
+// Reconstruct each day's closing balance in IST from invoice and receipt dates.
+// Advances reduce the first billed balance. Voided receipts stop reducing it on their void date.
+function outstandingHistory(bills,t=now()){
+ const first=localDay(t)-13*DAY,changes=Array(14).fill(0);
+ const add=(day,delta)=>{if(day<14)changes[Math.max(0,day)]+=delta};
+ for(const b of bills){
+  const start=(localDay(b.at)-first)/DAY;
+  const stop=b.voidAt?(localDay(b.voidAt)-first)/DAY:14;
+  if(start>=14||stop<=0||stop<=start)continue;
+  const value=total(b),events=[];
+  for(const p of b.payments){
+   events.push([Math.max(start,(localDay(p.at)-first)/DAY),p.amount]);
+   if(p.voidAt)events.push([Math.max(start,(localDay(p.voidAt)-first)/DAY),-p.amount])
+  }
+  let received=0,open=value;
+  add(start,value);
+  for(const [day,amount] of events.sort((a,z)=>a[0]-z[0])){
+   if(day>=stop||day>=14)break;
+   received+=amount;
+   const next=Math.max(0,value-received);add(day,next-open);open=next
+  }
+  add(stop,-open)
+ }
+ for(let i=1;i<14;i++)changes[i]+=changes[i-1];
+ return changes
+}
+const fitsStatus=b=>selectedStatus==='All'||(selectedStatus==='Outstanding'?due(b)>0:status(b)===selectedStatus);
+
+
+const productName=b=>b.photo?PHOTO:b.type==='Rental'?'Website rental':b.product==='App build'?'App build':'Website sale';
 const coinText=n=>number(n)+' DV Coin'+(n===1?'':'s');
 const customerMaps=new WeakMap();
 function customerLookup(s){
@@ -729,6 +2200,7 @@ function register(s,name){
  return c;
 }
 function migrateRewards(s,demo=false){
+ if(s.profile&&!s.profile.upiConfigured){s.profile.upi=s.profile.upi||defaultUPI;s.profile.upiConfigured=true}
  if(s.profile&&s.profile.rateVersion!==2){
   s.profile.rate=25000;s.profile.rateVersion=2;
  }
@@ -763,11 +2235,11 @@ function balances(s){
   if(b.voidAt)continue;
   const v=lookup.get(key(b.client));if(!v)continue;
   const amount=paid(b);v.spent+=amount;
-  v.credit+=earned(b);v.debit+=b.used||0;
+  v.credit+=earned(b)+giftOf(b);v.debit+=b.used||0;
  }
  for(const r of s.running){
   const v=lookup.get(key(r.client));if(!v)continue;
-  v.debit+=r.used||0;v.spent+=collected(r)
+  v.debit+=onHold(r);v.spent+=collected(r)
  }
  for(const v of rows){v.balance=v.credit-v.debit;v.available=Math.max(0,v.balance)}
  summaryDB=s;summaryRev=s.revision;summaryRows=rows;
@@ -778,6 +2250,7 @@ function wallet(s,c,omitId){
  for(const b of s.bills){
   if(key(b.client)!==name||b.id===omitId||b.voidAt)continue;
   spent+=paid(b);
+  if(giftOf(b))log.push({delta:giftOf(b),reason:'Rental gift · '+b.site,at:b.created,bill:b.id});
   if(b.used)log.push({delta:-b.used,reason:'Discount on '+b.site,at:b.created,bill:b.id});
   if(b.step){
    let amount=0;
@@ -789,31 +2262,32 @@ function wallet(s,c,omitId){
  }
  for(const r of s.running)if(r.id!==omitId&&key(r.client)===name){
   spent+=collected(r);
-  if(r.used)log.push({delta:-r.used,reason:'Reserved for '+r.site,at:r.reservedAt||r.start})
+  if(onHold(r))log.push({delta:-onHold(r),reason:'Reserved for '+r.site,at:r.reservedAt||r.start})
  }
  log.sort((a,z)=>z.at-a.at);
  const credit=log.reduce((n,t)=>n+Math.max(0,t.delta),0),debit=log.reduce((n,t)=>n+Math.max(0,-t.delta),0);
  return {log,credit,debit,spent,balance:credit-debit,available:Math.max(0,credit-debit)};
 }
-function allowance(s,name,omitId){
+function allowance(s,name,omitId,gift=0){
  const c=account(s,name);
- if(!c)return 0;
+ if(!c)return gift;
  const nameKey=key(name);
  let available=c.entries.reduce((a,v)=>a+v.delta,0);
- for(const b of s.bills)if(!b.voidAt&&b.id!==omitId&&key(b.client)===nameKey)available+=earned(b)-(b.used||0);
- for(const r of s.running)if(r.id!==omitId&&key(r.client)===nameKey)available-=r.used||0;
- return Math.max(0,available);
+ for(const b of s.bills)if(!b.voidAt&&b.id!==omitId&&key(b.client)===nameKey)available+=earned(b)+giftOf(b)-(b.used||0);
+ for(const r of s.running)if(r.id!==omitId&&key(r.client)===nameKey)available-=onHold(r);
+ return Math.max(0,available+gift);
 }
 function validateRedemption(s,b,fields){
- const before=allowance(s,fields.client,b?.id),same=b&&key(b.client)===key(fields.client);
+ const before=allowance(s,fields.client,b?.id,giftOf(fields)),same=b&&key(b.client)===key(fields.client);
  if(!Number.isSafeInteger(fields.used)||fields.used<0)fail('Enter a whole number of coins.');
- if(fields.used>Math.max(before,same?b.used||0:0))fail('This customer has '+coinText(before)+' available. Choose a lower discount.');
+ if(fields.used>Math.max(before,same&&giftOf(fields)>=giftOf(b)?b.used||0:0))fail('This customer has '+coinText(before)+' available. Choose a lower discount.');
  if(usedDiscount(fields)>gross(fields)-fields.discount)fail('The combined discounts exceed the bill amount.');
 }
 function rewardLine(b){
  if(b.voidAt)return '';
  const n=earned(b),possible=b.step?Math.floor(total(b)/b.step):0;
  const pieces=[coinText(n)+' earned'];
+ if(giftOf(b))pieces.unshift(coinText(giftOf(b))+' given');
  if(possible>n)pieces.push(coinText(possible-n)+' more after full payment');
  if(b.used)pieces.push(coinText(b.used)+' used for '+money(usedDiscount(b))+' off');
  if(!b.step)pieces.push('Automatic earning off for this invoice');
@@ -915,11 +2389,30 @@ function rewardsAction(action,id){
  }
  return true
 }
+function rentalCoins(b,edit){
+ const gift=edit?giftOf(b):0,redeem=edit?b?.used||0:0;
+ const amount=(label,name,n)=>field(label,name,n||'','number','min="0" step="1" inputmode="numeric" placeholder="0"'+(name==='bonus'?' max="100000000"':''));
+ return `<section class="redeem rentCoins" aria-label="Rental DV Coins">
+ <div class="between"><b>${icon('rewards',18)} DV Coins</b><span id="walletBefore">0 available</span></div>
+ <div class="coinInputs">${amount('Give coins','bonus',gift)}${amount('Redeem coins','used',redeem)}</div>
+ <div class="between"><small id="coinsAvailable" aria-live="polite"></small>${btn('maxCoins','Use max','','slim')}</div>
+ <small class="coinHint">Use new coins on this bill. Each coin takes ₹2 off. Unused gifts go to the wallet when billed. Automatic rewards stay separate.</small></section>`
+}
+function displayRentalCoins(f,available,max){
+ const used=Number(f.elements.used.value||0),bonus=giftInput(f);
+ const over=used>max||used<0||!Number.isSafeInteger(used);
+ const hint=$('#coinsAvailable');
+ $('#walletBefore').textContent=number(Math.max(0,available-bonus))+' in wallet';
+ hint.textContent=over?'Redeem up to '+coinText(max):money(used*COIN)+' off · '+number(Math.max(0,available-used))+' coins left';
+ hint.classList.toggle('coinWarning',over);
+ f.querySelector('[data-do="maxCoins"]').disabled=max<=0
+}
+
 function redeemFields(b,edit){
  return `<div class="redeem"><div><b>${icon('rewards',17)} DV Coins</b><small id="coinsAvailable"></small></div>
  <div class="useCoins"><input type="number" name="used" min="0" step="1" value="${edit?(b.used||0):0}" aria-label="Coins to redeem">${btn('maxCoins','Use max','','slim')}</div></div>`
 }
-function coinLimit(f,available=allowance(db,f.elements.client?.value||'',f.dataset.id)){
+function coinLimit(f,available=allowance(db,f.elements.client?.value||'',f.dataset.id,giftInput(f))){
  if($('#rentBalance'))return rentalAmounts(f).max;
  const d=calcFields(f),existing=billBy(f.dataset.id);
 
@@ -934,7 +2427,8 @@ function updateRewardsForm(f){
  }
  if(el.used&&$('#rentBalance')){updateRentalPayment(f);return}
  if(el.used){
-  const available=allowance(db,el.client.value,f.dataset.id),max=coinLimit(f,available);
+  const available=allowance(db,el.client.value,f.dataset.id,giftInput(f)),max=coinLimit(f,available);
+  if(el.bonus)return displayRentalCoins(f,available,max);
   $('#coinsAvailable').textContent=number(available)+' available · '+money(Number(el.used.value||0)*COIN)+' off';
   f.querySelector('[data-do="maxCoins"]').disabled=max<=0;
  }
@@ -959,7 +2453,7 @@ function recipient(b,person,channel){
  return whatsNumber(match?.[1])?match[1]:person?.phone||'';
 }
 function invoiceMessage(b,demo=false){
- const r=b.rental,rows=[demo?'SAMPLE INVOICE\n':'','Hi '+b.client+',','',b.seller.name+' • Invoice '+b.id,stamp(b.at)+' IST',b.site+' — '+productName(b)];
+ const r=b.rental,rows=[demo?'SAMPLE INVOICE\n':'','Hi '+b.client+',','',b.seller.name+' • Invoice '+b.id,stamp(b.at)+' IST',b.photo?PHOTO+' · '+b.photo.qty+' × '+money(b.photo.unit,true):b.site+' — '+productName(b)];
  if(r)rows.push('Billable time '+duration(r.length)+' at '+money(r.rate)+'/hour','From '+stamp(r.start)+' to '+stamp(r.end)+' IST');
  if(b.extras.length){rows.push('Base price '+money(b.base));for(const item of b.extras)rows.push(item.name+'  '+money(item.cost))}
  if(b.discount)rows.push('Discount −'+money(b.discount));
@@ -969,6 +2463,7 @@ function invoiceMessage(b,demo=false){
  else{
   rows.push('Paid  '+money(paid(b),true),'Balance due  '+money(due(b),true));if(paid(b)>total(b))rows.push('Excess paid to return '+money(paid(b)-total(b),true));
   if(due(b)&&b.deadline)rows.push('Due by '+date(Date.parse(b.deadline)));
+  if(paymentIntent(b))rows.push('UPI ID '+invoiceUPI(b),'Payment reference '+b.id);
   if(!due(b))rows.push('Paid in full. Thank you!');
   const ps=b.payments.filter(p=>!p.voidAt);
   if(ps.length){
@@ -1042,6 +2537,7 @@ function sendTools(b){
  ${canSendPDF()?btn('nativeShare','Share PDF','share','',b.id):''}
  </div>
  <div class="invoiceMenu">${due(b)>0?btn('pay','Record payment','plus','link',b.id):''}
+ ${due(b)>0?(paymentIntent(b)?btn('viewQR','View QR','qr','link',b.id):btn('setupQR','Set up QR','qr','link',b.id)):''}
  ${btn('canva','Export for Canva','layers','link',b.id)}${btn('print','Print','print','link',b.id)}${b.voidAt?'':btn('edit','Edit','edit','link',b.id)}</div>
  <div id="deliveryStatus" class="deliveryStatus" role="status" hidden></div>`
 }
@@ -1099,6 +2595,9 @@ function deliveryAction(action,b){
 }
 
 const paths={
+ qr:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h4M21 14v.1M14 21h3v-1M21 21v.1',
+ device:'M8 2h8a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2ZM11 18h2',
+ photos:'M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM3 17l5-5 4 4 4-6 5 6M10 8a2 2 0 1 1-4 0 2 2 0 1 1 4 0Z',
  bell:'M18 9a6 6 0 0 0-12 0c0 6-2.5 6-2.5 8h17C20.5 15 18 15 18 9ZM10 20a2.4 2.4 0 0 0 4 0M12 2v1',
  trash:'M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7M14 10v7',
  mail:'M4 5h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2ZM3 6l9 7 9-7',
@@ -1132,6 +2631,7 @@ function btn(action,label,ic='',cls='',id='',extra=''){
 const ib=(action,ic,label,id='',cls='')=>btn(action,'',ic,'round '+cls,id,`aria-label="${e(label)}" title="${e(label)}"`);
 const logo=`<span class="logo">dv<span>.</span></span>`;
 function siteMark(site){
+ if(site===PHOTO)return '<span class="mark cyan">'+icon('photos',20)+'</span>';
  const n=key(site);
  let hue='violet',art='';
  if(n.includes('mbdpl')||n.includes('rally')){
@@ -1162,6 +2662,7 @@ function chrome(items){
  $('#foot').innerHTML=`<span>DV Studio &nbsp; / &nbsp; ${isDemo()?'Demo workspace':'MongoDB workspace'} · IST</span><div>${btn('backup','Export backup','download','link')}${btn('help','How it works','info','link')}</div>`;
  document.title='DV Studio · '+titles[page];
 }
+const photoSale=()=>btn('photoSale','Photo sale','photos','photoButton');
 const newSale=()=>btn('sale','New sale','plus','primary');
 const newRental=()=>btn('rent','Start rental','rentals',page==='rentals'?'primary':'');
 function pageHead(sub,actions){
@@ -1406,6 +2907,7 @@ function dashboard(payments=validPayments()){
   for(const v of arr){const i=13+(localDay(get(v))-today)/DAY;if(i>=0&&i<14)bins[i]+=metric(v)}
   return bins;
  };
+ const unpaid=bills.filter(b=>due(b)>0),openData=outstandingHistory(db.bills,t);
  const closed=rentals.reduce((v,b)=>v+b.rental.length,0);
  const hrs=number((closed+db.running.reduce((v,r)=>v+elapsed(r),0))/HR);
  const visitData=Array(14).fill(0),startWindow=t-13*240000;
@@ -1425,7 +2927,7 @@ function dashboard(payments=validPayments()){
  ${metric('Total revenue',money(revenue),revNote,'wallet','lime',null,'go','billing','hero')}
  ${metric('Project sales',number(sales.length),`<b>${sales.filter(b=>b.at>=monthStart&&b.at<monthEnd).length}</b> this month`,'sales','violet',salesData,'go','sales')}
  ${metric('Rental hours',`<span id="hours" data-closed="${closed}">${hrs}</span> <small>hrs</small>`,`<b>${db.running.filter(r=>!planned(r,t)).length}</b> active rental${db.running.filter(r=>!planned(r,t)).length===1?'':'s'}`,'clock','orange',rentData,'go','rentals')}
- ${metric('Outstanding',money(balance),'Unpaid invoice balances','wallet','cyan',null,'go','billing')}
+ ${metric('Outstanding',money(balance),`<b>${unpaid.length}</b> open invoice${unpaid.length===1?'':'s'}`,'billing','cyan',openData,'outstanding','','balanceMetric')}
  </div><div class="split"><section class="card plot"><div class="sectionHead"><h2>Revenue overview</h2>
  <select id="period" aria-label="Revenue period">${[[7,'Last 7 days'],[14,'Last 14 days'],[30,'Last 30 days'],[365,'Last 12 months']].map(([n,v])=>`<option value="${n}" ${period===n?'selected':''}>${v}</option>`).join('')}</select></div>
  <div class="legend"><span><i></i>Sales</span><span><i></i>Rentals</span></div><div id="chart"></div></section>
@@ -1501,9 +3003,9 @@ function table(columns,rows,title='Nothing here yet',desc='New entries will appe
  if(!rows.length)return empty(title,desc);
  return `<div class="scroll"><table class="recordsTable"><thead><tr>${columns.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${rows.map(row=>{let i=0;return row.replace(/<td( |>)/g,(m,c)=>'<td data-label="'+e(columns[i++])+'"'+c)}).join('')}</tbody></table></div>`
 }
-const billLink=b=>`<button data-do="bill" data-id="${b.id}" class="project">${siteMark(b.site)}<span class="desc"><b>${e(b.site)}</b><small>${e(b.client)}</small></span></button>`;
+const billLink=b=>`<button data-do="bill" data-id="${b.id}" class="project">${siteMark(b.site)}<span class="desc"><b>${b.photo?number(b.photo.qty)+' × '+PHOTO:e(b.site)}</b><small>${e(b.client)}</small></span></button>`;
 const dateCell=at=>`<span class="desc"><b>${date(at)}</b><small>${clock(at)}</small></span>`;
-const typeCell=b=>`<span class="type ${b.type.toLowerCase()}">${icon(b.type==='Sale'?'sales':'rentals',16)}${b.product==='App build'?'App build':b.type}</span>`;
+const typeCell=b=>`<span class="type ${b.type.toLowerCase()}">${icon(b.photo?'photos':b.type==='Sale'?'sales':'rentals',16)}${b.photo?'Photos':b.product==='App build'?'App build':b.type}</span>`;
 const billId=b=>`<button data-do="bill" data-id="${b.id}" class="num">${b.id}</button>`;
 const viewBill=b=>ib('bill','billing','View invoice '+b.id,b.id,'bare');
 function paymentsTable(data){
@@ -1515,7 +3017,7 @@ function invoiceTable(bills){
 function filterBar(tabs,active,filters=true){
  return `<div class="filterBar"><div class="tabs">${tabs.map(v=>btn('tab',v,'',active===v.toLowerCase()?'activeTab':'',v.toLowerCase())).join('')}</div><div class="controls">
  <label class="search">${icon('search')}<input id="search" type="search" aria-label="Search records" placeholder="Search records" value="${e(query)}"></label>
- ${filters?`<select id="status" aria-label="Invoice status">${options(['All','Paid','Partial','Unpaid','Void'],selectedStatus)}</select>`:''}</div></div>`
+ ${filters?`<select id="status" aria-label="Invoice status">${options(['All','Outstanding','Paid','Partial','Unpaid','Void'],selectedStatus)}</select>`:''}</div></div>`
 }
 let previousQuery='',needle='';
 function matches(...parts){
@@ -1526,21 +3028,22 @@ const sortedBills=()=>db.bills.slice().sort((a,b)=>b.at-a.at);
 function records(){
  if(page==='visitors')return visitorsTable();
  if(page==='rewards')return customerTable();
- const b=sortedBills().filter(b=>(page==='billing'||b.type===(page==='sales'?'Sale':'Rental'))&&(selectedStatus==='All'||status(b)===selectedStatus));
+ const b=sortedBills().filter(b=>(page==='billing'||b.type===(page==='sales'?'Sale':'Rental'))&&fitsStatus(b));
+ if(page==='sales'&&billView==='photos')return invoiceTable(b.filter(v=>v.photo&&matches(v.id,v.client,v.contact,v.site,stamp(v.at))));
  if(billView==='by project')return byWebsite(b);
- if(page==='billing'&&billView==='payments')return paymentsTable(allPayments([...b,...withAdvances([]).filter(v=>selectedStatus==='All'||status(v)===selectedStatus)]).filter(({p,b})=>!query||matches(b.id,b.site,b.client,p.ref,p.method,p.id,stamp(p.at))));
+ if(page==='billing'&&billView==='payments')return paymentsTable(allPayments([...b,...withAdvances([]).filter(v=>fitsStatus(v))]).filter(({p,b})=>!query||matches(b.id,b.site,b.client,p.ref,p.method,p.id,stamp(p.at))));
  return invoiceTable(b.filter(b=>!query||matches(b.id,b.site,b.client,b.contact,b.type,productName(b),stamp(b.at),...b.payments.map(p=>p.ref+' '+p.id))));
 }
 function business(){
  const bills=current().filter(b=>page==='billing'||b.type===(page==='sales'?'Sale':'Rental')),r=page==='rentals',s=page==='sales';
  const paidSum=bills.reduce((sum,b)=>sum+paid(b),0),out=bills.reduce((sum,b)=>sum+due(b),0);
- const intro=s?'Website and app sales by customer':r?'Time each session and bill by the hour.':'Next '+(isDemo()?'demo ':'')+'bill number · '+nextBillNo(db);
- return pageHead(intro,btn('csv','Export Excel (CSV)','download')+(r?newRental():s?newSale()+newRental():btn('newInvoice','New bill','plus','primary')))+
- compactStats([[s?'Projects sold':r?'Completed rentals':'Invoices',bills.length],['Total billed',money(bills.reduce((n,b)=>n+total(b),0))],['Collected',money(paidSum+(s?0:db.running.reduce((n,v)=>n+collected(v),0)))],['Outstanding',money(out)]])+
+ const intro=s?'Website, app and Photoshop sales':r?'Time each session and bill by the hour.':'Next '+(isDemo()?'demo ':'')+'bill number · '+nextBillNo(db);
+ return pageHead(intro,btn('csv','Export Excel (CSV)','download')+(r?newRental():s?newRental()+photoSale()+newSale():btn('newInvoice','New bill','plus','primary')))+
+ compactStats([[s?'Sales':r?'Completed rentals':'Invoices',bills.length],['Total billed',money(bills.reduce((n,b)=>n+total(b),0))],['Collected',money(paidSum+(s?0:db.running.reduce((n,v)=>n+collected(v),0)))],['Outstanding',money(out)]])+
  (r?`<section class="card rentalPage"><div class="sectionHead"><h2>${db.running.some(r=>planned(r))?'Rentals':'Active rentals'} <span class="count">${db.running.length}</span></h2></div>
  ${db.running.length?db.running.map(x=>rentalRow(x,true)).join(''):empty('No active timers','Your running and paused rentals will appear here.')}</section>`:'')+
  `<section class="card sheet">${page==='billing'?'':`<div class="sectionHead"><h2>${s?'Sales history':'Completed rentals'}</h2></div>`}
- ${filterBar(page==='billing'?['Invoices','Payments']:['Invoices','By project'],billView,billView!=='by project')}<div id="records">${records()}</div></section>`;
+ ${filterBar(page==='billing'?['Invoices','Payments']:(s?['Invoices','Photos','By project']:['Invoices','By project']),billView,billView!=='by project')}<div id="records">${records()}</div></section>`;
 }
 function visitorPage(){
  const c=counts(db.visits);
@@ -1594,7 +3097,7 @@ function profile(){
 }
 function editProfile(){
  const p=db.profile;
- form('Edit profile',`<p class="muted">New invoices use these details. Existing invoices keep their original details.</p>
+ form('Edit profile',`<p class="muted">New invoices use these details. Older bills without a UPI ID use the ID saved here. Bills with an existing ID keep it.</p>
  <div class="fields">${field('Business or full name','business',p.name,'text','maxlength="90" required')+
  field('Phone or email','contact',p.contact,'text','maxlength="160"')+
  field('Address','address',p.address,'text','maxlength="180"')+
@@ -1653,6 +3156,112 @@ function alertsBanner(items){
  const caption=[late?late+' overdue':'',today?today+' due today':''].filter(Boolean).join(' · ');
  return `<div class="dueStrip" role="status"><div>${icon('bell',19)}<span><b>Payment reminders</b><small>${caption} · ${money(items.reduce((n,x)=>n+x.amount,0),true)} outstanding</small></span></div>${btn('reminders','Review','','slim')}</div>`
 }
+// The user opts in separately on each browser. Never store a PIN in the worker.
+const iphone=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const installed=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const hasPush=window.isSecureContext&&'serviceWorker' in navigator&&'Notification' in window&&'PushManager' in window;
+let deviceState={active:false,scheduled:false},alertTask=0;
+function devicePanel(){
+ const tip=iphone&&!installed?'On iPhone or iPad, use Safari’s Share menu, choose Add to Home Screen, open the new icon, then enable notifications.':
+  !window.isSecureContext?'Open your deployed HTTPS address to enable system alerts.':
+  !hasPush?'This browser does not support Web Push. Try a current browser on your device.':'';
+ return `<section class="deviceBox"><div class="between"><b>${icon('device',17)} Device notifications</b><span id="pushState" class="pushState">${tip?'Setup':'Checking'}</span></div>
+ <p>${tip||'A morning reminder for balances due today or overdue, even with the dashboard closed. Client names and amounts stay private.'}</p>
+ ${tip?'':`<div class="actions" id="pushButtons"></div><p id="pushMessage" role="status" aria-live="polite"></p>`}</section>`
+}
+async function alertAPI(body){
+ const response=await fetch('/api/alerts',{method:'POST',cache:'no-store',headers:{Authorization:'Bearer '+pin,'Content-Type':'application/json'},body:JSON.stringify(body)});
+ const result=await response.json().catch(()=>({error:'Deploy the notification API and try again.'}));
+ if(!response.ok||result.error)throw Error(result.error||'Unable to update device notifications.');
+ return result
+}
+function badgeCount(n){
+ if(!deviceState.active||!hasPush||Notification.permission!=='granted')return;
+ try{
+  const op=n?navigator.setAppBadge?.(n):navigator.clearAppBadge?.();op?.catch(()=>{})
+ }catch{}
+}
+function showDevice(message=''){
+ const area=$('#pushButtons');if(!area)return;
+ const denied=Notification.permission==='denied',active=deviceState.active&&!denied;
+ $('#pushState').textContent=denied?'Blocked':active?deviceState.scheduled?'On':'Setup needed':'Off';
+ $('#pushState').classList.toggle('on',active&&deviceState.scheduled);
+ area.innerHTML=active?btn('testDevice','Send test','bell','slim primary')+btn('disableDevice','Turn off','','slim'):
+  denied?'':btn('enableDevice','Enable notifications','bell','slim primary');
+ $('#pushMessage').textContent=message||(denied?'Allow notifications for this site in your browser or phone settings, then reopen DV Studio.':
+  active&&!deviceState.scheduled?'Registered. Add a separate CRON_SECRET of at least 16 characters to Vercel and redeploy to activate daily reminders.':
+  active?'Daily check around 9:30 AM IST. Use Send test to verify this device.':'Enable once on each phone or computer.')
+}
+async function checkDevice(background=false){
+ if(!background&&!$('#pushButtons'))return;
+ const task=++alertTask;
+ try{
+  const registration=await navigator.serviceWorker.getRegistration('/');
+  const subscription=await registration?.pushManager.getSubscription();
+  const state=subscription?await alertAPI({action:'status',endpoint:subscription.endpoint}):{active:false};
+  if(task!==alertTask)return;
+  deviceState=state;badgeCount(reminderItems(db).length);showDevice()
+ }catch(err){if(task===alertTask){deviceState={active:false};showDevice(err.message)}}
+}
+function urlBytes(value){
+ return Uint8Array.from(atob(value.replace(/-/g,'+').replace(/_/g,'/').padEnd(Math.ceil(value.length/4)*4,'=')),v=>v.charCodeAt(0))
+}
+async function changeDevice(action){
+ const target=$('#pushButtons');if(!target)return;
+ const task=++alertTask;
+ for(const button of target.querySelectorAll('button'))button.disabled=true;
+ $('#pushMessage').textContent='Please wait…';
+ let note='';
+ try{
+  if(action==='enableDevice'){
+   const allowed=Notification.permission==='granted'?'granted':await Notification.requestPermission();
+   if(allowed!=='granted')throw Error('Notifications were not allowed. You can still use the in-app bell.');
+   if(blocked||deleting)throw Error('Resolve the workspace sync problem before enabling alerts.');
+   if(cloudRevision===null&&!pending)persist();
+   await queue;
+   if(blocked||!cloudRevision)throw Error('The workspace could not be saved. Check your connection.');
+   await navigator.serviceWorker.register('/sw.js',{scope:'/'});
+   const registration=await Promise.race([navigator.serviceWorker.ready,new Promise((_,reject)=>setTimeout(()=>reject(Error('Service worker unavailable. Reload and try again.')),12000))]);
+   const {publicKey}=await alertAPI({action:'key'});
+   const key=urlBytes(publicKey);
+   let subscription=await registration.pushManager.getSubscription();
+   if(subscription){
+    const old=new Uint8Array(subscription.options.applicationServerKey||[]);
+    if(old.length!==key.length||!key.every((n,i)=>n===old[i])){await subscription.unsubscribe();subscription=null}
+   }
+   if(!subscription)subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key});
+   deviceState=await alertAPI({action:'subscribe',subscription:subscription.toJSON(),publicKey});
+   badgeCount(reminderItems(db).length)
+  }else{
+   const registration=await navigator.serviceWorker.getRegistration('/');
+   const subscription=await registration?.pushManager.getSubscription();
+   if(!subscription){deviceState={active:false};throw Error('Enable notifications on this browser first.')}
+   if(action==='disableDevice'){
+    await alertAPI({action:'remove',endpoint:subscription.endpoint});
+    deviceState={active:false};await subscription.unsubscribe();
+    await navigator.clearAppBadge?.();
+    for(const notification of await registration.getNotifications())if(notification.tag.startsWith('dv-'))notification.close();
+    note='Notifications are off on this device.'
+   }else{
+    await alertAPI({action:'test',endpoint:subscription.endpoint});
+    note='Test sent. Check your notifications and device focus settings.'+(!deviceState.scheduled?' Add CRON_SECRET to activate the daily check.':'')
+   }
+  }
+ }catch(err){
+  note=err.message||'Notification setup failed. Try again.';
+  if(note.includes('expired'))deviceState={active:false}
+ }
+ if(task===alertTask)showDevice(note)
+}
+function handleAlertClick(){
+ if(modal.open&&modal.querySelector('form'))return toast('Open the bell after finishing your current edit.');
+ if(!deleting)reminders()
+}
+if('serviceWorker' in navigator){
+ navigator.serviceWorker.addEventListener('message',ev=>{if(ev.data?.type==='dv-payment-alerts')handleAlertClick()});
+}
+
+
 function reminders(){
  const items=reminderItems(db),amount=items.reduce((n,x)=>n+x.amount,0);
  const list=items.map(({b,late,amount})=>`<article class="dueEntry">
@@ -1661,26 +3270,28 @@ function reminders(){
   <div class="actions">${b.booking?btn('rentPayment','Record payment','wallet','slim primary',b.id)+btn('manage','Manage rental','','slim',b.id):btn('pay','Record payment','wallet','slim primary',b.id)+btn('bill','View invoice','','slim',b.id)}</div>
  </article>`).join('');
  dialog('Payment alerts',`<div id="dueList" class="stack">
+ ${devicePanel()}
  ${items.length?`<div class="summary between"><span>${items.length} unpaid balance${items.length===1?'':'s'}</span><strong>${money(amount,true)}</strong></div>${list}`:empty('All caught up','No unpaid balances are due today or overdue.')}
  <p class="muted">This list updates in the dashboard from the due date in IST. It includes partial payments and rental estimates. Paid and void invoices drop off automatically.</p>
- </div>`)
+ </div>`);checkDevice()
 }
 
 
 function help(){
  dialog('Using DV Studio',`<div class="guideText">
  <h3>Start with your own data</h3><p>Use the profile icon to add your business details. Your records are stored in MongoDB and shared across devices. Internet access is required.</p>
+ <h3>Photo sales</h3><p>In Sales, choose Photo sale and enter a quantity and price per photo. Photos are grouped under Photoshop photos. Use the Photos tab for their invoices.</p>
  <h3>Sales & payments</h3><p>Use <b>New sale</b> to enter a website, client, price and date. Leave the amount received blank for an unpaid bill. Record payments manually after confirming receipt. No banking connection or payment processing is used.</p>
  <p>Open an invoice in Billing to add instalments, review references or download a PDF with one click. Correct mistakes by voiding a payment with a reason. This changes the record only. A voided entry stays visible in the payment history.</p>
  <h3>Automatic bill numbers</h3><p>Billing shows the next available number. Website sales and completed rentals share one sequence. Edits, payments and reprints keep the original number. Choose <b>Bill again</b> to reuse the client details on a new bill. Settings lets you move the starting number forward.</p>
  <h3>WhatsApp and email</h3><p>Open a bill to download a PDF, prepare a WhatsApp message or open an email. Review the recipient in the app before sending. Share PDF uses the device share menu where supported. For email, Draft with PDF saves an .eml file with the invoice attached. If your mail app cannot edit that file, attach the PDF manually.</p>
- <h3>Customer rewards</h3><p>In Rewards, add a customer with a unique name and any opening coins. New invoices use your current earning rule. On a sale or rental, pick the exact saved name, enter coins or choose Use max, then save the bill. Each coin takes ₹2 off. A reversal can reduce a balance below zero until new earnings offset it.</p>
+ <h3>Customer rewards</h3><p>In Rewards, add a customer with a unique name and any opening coins. New invoices use your current earning rule. On a sale or rental, pick the exact saved name, enter coins or choose Use max, then save the bill. Each coin takes ₹2 off. Give coins and redeem them on the same rental. Gifts enter the wallet on invoicing. A reversal can reduce a balance below zero until new earnings offset it.</p>
  <h3>Canva editing</h3><p>Open a bill and choose <b>Export for Canva</b>. Import the downloaded PPTX file in Canva to edit the individual fields. The export runs offline. Only the file you choose to import goes to Canva. Make price or payment changes in DV Studio first and export again to keep the totals accurate.</p>
- <h3>Payment alerts</h3><p>The bell shows unpaid and partially paid bills from their due date, including due rental estimates. Open Review to record a payment. Reminders appear in the dashboard and use IST.</p>
+ <h3>Payment alerts</h3><p>The bell shows unpaid and partially paid bills from their due date, including due rental estimates. Open Review to record a payment. Enable device notifications from the bell on each device to receive a morning summary. Reminder dates use IST.</p>
  <h3>Rental timers</h3><p>Choose the start and optional end in IST. New rentals default to ₹250 per hour. Partial hours are prorated. A scheduled end stays fixed during pauses. Pauses are excluded. The app calculates fees by elapsed time at your rate and rounds the total to the nearest paise. Click the website name to manage the timer and create a bill.</p>
  <p>Time continues while this file is closed. Limited rentals are billed up to the limit the next time the app opens. The timer tracks billing only. It cannot disable a rented website.</p>
  
- <h3>Understanding the overview</h3><p>Total revenue is the sum of valid payments. The percentage compares payments from the last seven calendar days with the seven before them. The mini charts show daily sales value, completed rental hours over 14 days. All times use IST.</p>
+ <h3>Understanding the overview</h3><p>Total revenue is the sum of valid payments. The percentage compares payments from the last seven calendar days with the seven before them. The mini charts show daily sales, completed rental hours and outstanding balances at the close of each day over 14 days. Outstanding opens unpaid and partially paid invoices. All times use IST.</p>
  <h3>Keep a backup</h3><p>Download a JSON backup before deleting server data. Store it privately and restore it through Settings.</p></div>`)
 }
 function dueField(value=''){
@@ -1689,7 +3300,7 @@ function dueField(value=''){
 function rentalTerms(r){
  const receipts=(r.payments||[]).map(p=>`<div class="receiptRow"><div><b>${e(p.method)} · ${money(p.amount,true)}</b><small>${e(p.ref)} · ${stamp(p.at)} IST</small></div>${p.voidAt?pill('Void'):btn('voidPay','Void entry','','link danger',p.id)}</div>`).join('');
  return `<div class="fields bookingTerms">${dueField(r.deadline)}<div class="summary" id="rentBalance" aria-live="polite"></div></div>
- ${redeemFields(r,true)}
+ ${rentalCoins(r,true)}
  ${receipts?`<div class="receiptList">${receipts}</div>`:''}
  ${paymentFields()}`
 }
@@ -1697,7 +3308,8 @@ function termsSummary(r){
  return `<div class="summary stackLite">
  <div class="between"><span>Due date</span><b>${r.deadline?date(Date.parse(r.deadline)):'No due date'}</b></div>
  <div class="between"><span>Received</span><b>${money(collected(r),true)}</b></div>
- ${r.used?`<div class="between"><span>DV Coins reserved</span><b>${r.used} · ${money(r.used*COIN)} off</b></div>`:''}
+ ${giftOf(r)?`<div class="between"><span>Give at billing</span><b>${coinText(giftOf(r))}</b></div>`:''}
+ ${r.used?`<div class="between"><span>Redeem at billing</span><b>${r.used} · ${money(r.used*COIN)} off</b></div>`:''}
  ${btn('rentPayment','Payment & due date','wallet','slim',r.id)}</div>`
 }
 function rentalPaymentForm(r){
@@ -1718,28 +3330,28 @@ function rentalAmounts(formEl){
   base=kind==='end'?charge(r,t):projectedFee(r,t);
   estimate=kind!=='end'&&!!(r.endAt||r.limit)
  }
- const client=el.client?.value||r?.client||'',available=allowance(db,client,id);
+ const client=el.client?.value||r?.client||'',available=allowance(db,client,id,giftInput(formEl));
  const already=collected(r),max=Math.max(0,Math.min(available,Math.floor((base-already)/COIN)));
  const discount=Number(el.used.value||0)*COIN,net=base-discount;
  return {base,estimate,available,max,discount,already,net,remaining:Math.max(0,net-already)}
 }
 function updateRentalPayment(f){
  const a=rentalAmounts(f),el=f.elements;
- $('#coinsAvailable').textContent=number(a.available)+' available · '+money(a.discount)+' off';
- f.querySelector('[data-do="maxCoins"]').disabled=a.max<1;
+ displayRentalCoins(f,a.available,a.max);
  $('#rentBalance').innerHTML=`<small>${a.estimate?'Projected balance':'Balance'} before payment</small><b>${money(a.remaining,true)}</b>`;
  f.querySelector('[data-do="fill"]').disabled=a.remaining<=0;
 }
 function applyRentalTerms(f,r,base,openEnded=false){
- const prev=collected(r),available=allowance(db,r.client,r.id);
+ const bonus=readGift(f.bonus??r.bonus);
+ const prev=collected(r),available=allowance(db,r.client,r.id,bonus);
  let used=Number(f.used||0);
- if(r.used&&used===r.used)used=Math.min(used,available,Math.max(0,Math.floor((base-prev)/COIN)));
+ if(r.used&&used===r.used&&bonus===giftOf(r))used=Math.min(used,available,Math.max(0,Math.floor((base-prev)/COIN)));
  if(!Number.isSafeInteger(used)||used<0||used>available)fail('Choose a whole number up to '+coinText(available)+'.');
  if(used>0&&used*COIN>Math.max(0,base-prev))fail('Reduce the coin discount to fit the unpaid balance.');
  if(f.deadline&&!/^\d{4}-\d{2}-\d{2}$/.test(f.deadline))fail('Choose a valid due date.');
  const max=openEnded&&!used?99999999999-prev:Math.max(0,base-used*COIN-prev);
  const payment=checkPayment(f,max);
- const next={...r,deadline:f.deadline||'',used,payments:[...(r.payments||[])]};
+ const next={...r,deadline:f.deadline||'',used,bonus,payments:[...(r.payments||[])]};
  if(payment)pay(db,next,...payment);
  return next
 }
@@ -1814,27 +3426,56 @@ function newInvoice(){
  dialog('New bill',`<div class="stack">
  <div class="summary between"><span>${isDemo()?'Next demo bill':'Next bill number'}</span><strong>${nextBillNo(db)}</strong></div>
  <button type="button" class="boxAction" data-do="sale"><div><b>Website or app sale</b><p>Include services and apply DV Coins.</p></div>${icon('sales',22)}</button>
+ <button type="button" class="boxAction" data-do="photoSale"><div><b>Photoshop photo sale</b><p>Bill by quantity and price per photo.</p></div>${icon('photos',22)}</button>
  <button type="button" class="boxAction" data-do="pastRent"><div><b>Completed rental</b><p>Calculate the bill from start time, end time and hourly rate.</p></div>${icon('rentals',22)}</button>
  <p class="muted">For a running session, end its timer under Rentals. DV Studio will create the bill automatically.</p>
  ${btn('go','Manage active rentals','clock','link','rentals')}</div>`);
 }
-function saleForm(b,repeat=false,pastRent=false,person=null){
+function photoFields(b){
+ const p=b?.photo;
+ return `<section id="photoFields" class="full" hidden>
+  <div class="photoHeading">${icon('photos',19)} Photoshop editing</div>
+  <div class="fields">${field('Number of photos','photoQty',p?.qty||1,'number','min="1" step="1" max="99999" required inputmode="numeric" disabled')+
+   amountField('Price per photo (₹)','photoUnit',p?p.unit/100:'','required disabled inputmode="decimal"')}</div>
+  <div class="between photoSubtotal"><span id="photoCount">Photo subtotal</span><strong id="photoTotal">₹0.00</strong></div></section>`
+}
+function switchProduct(formEl){
+ const el=formEl.elements,active=el.product.value===PHOTO;
+ const fieldSet=formEl.querySelector('#photoFields');
+ fieldSet.hidden=!active;
+ for(const control of [el.photoQty,el.photoUnit])control.disabled=!active;
+ for(const control of [el.site,el.base]){
+  control.disabled=active;control.closest('.field').hidden=active
+ }
+ if(active){
+  const qty=+el.photoQty.value,price=paisa(el.photoUnit.value);
+  $('#photoCount').textContent=qty>0&&price>0?number(qty)+' × '+money(price,true):'Photo subtotal';
+  $('#photoTotal').textContent=Number.isSafeInteger(qty*price)&&qty>0&&price>0?money(qty*price,true):'—'
+ }
+}
+
+
+function saleForm(b,repeat=false,pastRent=false,person=null,photos=false){
  const edit=!!b&&!repeat,r=b?.rental,isRent=pastRent||!!r,t=now(),end=edit?r?.end:t;
  const rentFields=isRent?`${dateTime('Rental start','rentStart',edit?r.start:t-(r?r.end-r.start:2*HR))+dateTime('Rental end','rentEnd',end)}
  ${amountField('Hourly rate (₹)','rate',(edit&&r?r.rate:db.profile.rate)/100,'required')+field('Paused time (seconds)','paused',edit?Math.max(0,Math.floor((r.end-r.start-r.length)/1000)):0,'number','min="0" step="1" max="99999999"')}
  <div class="summary full between"><span id="rentalCalculation"></span><strong id="rentalFee"></strong><input type="hidden" name="base" value="0"></div>`:'';
- form(edit?'Edit '+b.id:(isRent?'Rental bill':'New sale')+' · '+nextBillNo(db),
+ form(edit?'Edit '+b.id:(isRent?'Rental bill':photos||b?.photo?'Photo sale':'New sale')+' · '+nextBillNo(db),
  `${repeat?'<p class="muted">New invoice for this client. Check the dates and price. Previous payments stay on the original bill.</p>':''}
- <div class="fields">${clientFields(person?{client:person.name,contact:person.email||person.phone}:b,!isRent)}
- ${isRent?'':'<div class="full">'+select('Service type','product',['Website sale','App build'],b?.product||'Website sale')+'</div>'}
- ${isRent?rentFields:amountField('Project price (₹)','base',b?b.base/100:'','required')+dateTime('Sale date & time','at',edit?b.at:t)}
+ <div class="fields">
+ ${isRent?'':'<div class="full">'+select('Service type','product',['Website sale','App build',PHOTO],photos?PHOTO:b?.product||'Website sale')+'</div>'}
+ ${clientFields(person?{client:person.name,contact:person.email||person.phone}:b?.photo?{...b,site:''}:b,!isRent)}
+ ${isRent?'':photoFields(b)}
+ ${isRent?rentFields:amountField('Project price (₹)','base',b&&!b.photo?b.base/100:'','required')+dateTime('Sale date & time','at',edit?b.at:t)}
  ${amountField('Discount (₹)','discount',b?.discount?b.discount/100:'')+field('Payment due date (optional)','deadline',edit?b.deadline:'','date','min="2000-01-01" max="9999-12-31"')}</div>
- ${redeemFields(b,edit)}
+ ${isRent?rentalCoins(b,edit):redeemFields(b,edit)}
  <div id="items">${(b?.extras||[]).map(editLine).join('')}</div>
  <div class="between"><div class="actions">${btn('extra','Add service','plus','link')+btn('note','Invoice note','edit','link')}</div><strong id="formTotal"></strong></div>
  <div id="billNote" ${b?.note?'':'hidden'}>${textarea('Invoice note','note',b?.note)}</div>
  ${edit?'<p class="muted">Editing keeps this bill number. The total must cover payments already recorded.</p>':'<div class="divider"></div>'+paymentFields()}`,edit?'Save changes':'Create invoice',edit?'edit':isRent?'pastRent':'sale',edit?b.id:'','wide');
  updateForm();
+ const f=modal.querySelector('form');
+ if(f?.elements.product?.value===PHOTO)f.elements.client.focus({preventScroll:true});
 }
 function rentalDetails(f){
  const el=f.elements,old=billBy(f.dataset.id)?.rental;
@@ -1855,12 +3496,13 @@ function paymentForm(b){
 function calcFields(f){
  const vals=n=>Array.from(f.querySelectorAll('[name="'+n+'"]')).map(a=>a.value.trim());
  const costs=vals('cost'),extras=vals('item').map((name,i)=>({name,cost:paisa(costs[i])}));
- return {base:paisa(f.elements.base.value),discount:paisa(f.elements.discount.value),used:Number(f.elements.used?.value||0),extras}
+ return {base:f.elements.product?.value===PHOTO?Number(f.elements.photoQty.value)*paisa(f.elements.photoUnit.value):paisa(f.elements.base.value),discount:paisa(f.elements.discount.value),used:Number(f.elements.used?.value||0),extras}
 }
 function updateForm(){
  const f=$('dialog form');if(!f)return;
  const el=f.elements,kind=f.dataset.kind;
  if(kind==='deleteCloud'){f.querySelector('[type=submit]').disabled=el.confirmation.value!=='DELETE';return}
+ if(el.product)switchProduct(f);
  if(kind==='rent')updateEstimate(f);
  if(el.nextNumber)$('#nextId').textContent=Number(el.nextNumber.value)>db.seq?'DV-'+pad(Number(el.nextNumber.value),4):'Choose a larger number';
  if(el.rentStart){
@@ -1886,7 +3528,7 @@ function billMarkup(b){
  <div><div class="kicker">${isDemo()?'DEMO · ':''}INVOICE</div><h2>${b.id}</h2>${statusTag(b)}</div></div>
  <div class="billParties"><div><div class="kicker">BILL TO</div><h3>${e(b.client)}</h3><p>${e(b.contact)}</p></div><div><div class="kicker">ISSUED · IST</div><b>${stamp(b.at)}</b>${b.deadline?`<p>Due by ${date(Date.parse(b.deadline))}</p>`:''}</div></div>
  <table><thead><tr><th>Service</th><th>${r?'Time / Qty':'Qty'}</th><th>Rate</th><th>Amount</th></tr></thead><tbody>
- ${line(`<b>${e(b.site)}</b><p>${r?'Website rental · hourly':productName(b)}</p>`,r?duration(r.length):'1',r?r.rate:b.base,b.base)}
+ ${line(`<b>${e(b.site)}</b><p>${b.photo?'Photo editing':r?'Website rental · hourly':productName(b)}</p>`,r?duration(r.length):b.photo?b.photo.qty:'1',r?r.rate:b.photo?b.photo.unit:b.base,b.base)}
  ${b.extras.map(l=>line(e(l.name),'1',l.cost,l.cost)).join('')}</tbody></table>
  ${r?`<div class="rentDetails">Started ${stamp(r.start)} IST<br>Ended ${stamp(r.end)} IST · Paused ${duration(r.end-r.start-r.length)}<br>Billable time ${duration(r.length)} (hh:mm:ss) at ${money(r.rate)} per hour</div>`:''}
  <div class="totals">${b.discount||b.used?`<div class="totalLine"><span>Subtotal</span><b>${money(gross(b),true)}</b></div>`:''}
@@ -1895,12 +3537,12 @@ function billMarkup(b){
  <div class="totalLine"><span>Invoice total</span><b>${money(total(b),true)}</b></div><div class="totalLine"><span>Paid</span><b>${money(paid(b),true)}</b></div><div class="totalLine balance"><span>Balance due</span><b>${money(due(b),true)}</b></div></div>
  ${b.voidAt?`<p>Voided ${stamp(b.voidAt)} IST · ${e(b.reason)}</p>`:''}
  ${!b.voidAt&&paid(b)>total(b)?`<p class="invoiceNote"><b>Excess paid to return · ${money(paid(b)-total(b),true)}</b></p>`:''}
+ ${upiBlock(b)}
  <h3>Payment history</h3>
  ${b.payments.length?`<table class="receipts"><thead><tr><th>Receipt / Method</th><th>Reference</th><th>Date & time · IST</th><th>Amount</th></tr></thead><tbody>
  ${b.payments.slice().sort((a,b)=>a.at-b.at).map(p=>`<tr><td>${p.id}<p>${p.method}</p></td><td>${e(p.ref)}</td><td>${date(p.at)}<p>${clock(p.at)}</p></td><td>${p.voidAt?'<s>':''}${money(p.amount,true)}${p.voidAt?'</s>':btn('voidPay','Void entry','','link danger noPrint',p.id)}</td></tr>${p.voidAt?`<tr><td colspan="4">Voided ${stamp(p.voidAt)} IST · ${e(p.reason)}</td></tr>`:''}`).join('')}</tbody></table>`:'<p>No payments recorded.</p>'}
  ${!b.voidAt?`<div class="billReward"><b>DV Coins</b><p>${e(rewardLine(b))}</p></div>`:''}
  ${b.note?`<p class="invoiceNote">${e(b.note)}</p>`:''}${s.terms?`<p class="invoiceNote">${e(s.terms)}</p>`:''}
- ${s.upi&&due(b)>0&&!b.voidAt?`<div class="billReward"><b>Scan to pay ${money(due(b),true)}</b><p>${e(s.upi)}</p><img width="160" height="160" alt="UPI payment QR" src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent('upi://pay?pa='+encodeURIComponent(s.upi)+'&pn='+encodeURIComponent(s.name)+'&am='+(due(b)/100).toFixed(2)+'&cu=INR')}"></div>`:''}
  <div class="billBottom">INR · All times in IST<span>${isDemo()?'Sample document':'Thank you for your business.'}</span></div></article>`
 }
 function showBill(b){prefetchDocs();
@@ -1949,7 +3591,7 @@ function voidForm(type,id){
 }
 
 function render(animate=false){
- const notifications=reminderItems(db);chrome(notifications);const main=$('#main');
+ const notifications=reminderItems(db);chrome(notifications);badgeCount(notifications.length);const main=$('#main');
  main.classList.toggle('reveal',animate);
  const payments=page==='overview'?validPayments():null;
  main.innerHTML=payments?dashboard(payments):page==='visitors'?visitorPage():page==='rewards'?customerPage():business();
@@ -1959,10 +3601,15 @@ function render(animate=false){
  }
  if(modal.open&&$('#dueList'))reminders();
 }
-function go(p,tab='invoices'){
- closeModal();page=p;billView=tab;visitView='sites';query='';selectedStatus='All';render(true);window.scrollTo(0,0)
+function go(p,tab='invoices',filter='All'){
+ closeModal();page=p;billView=tab;visitView='sites';query='';selectedStatus=filter;render(true);window.scrollTo(0,0)
 }
 db=initial?migrateRewards(initial,false):fresh();cloudRevision=initial?.revision??null;indexDeadlines();if(settle(db,now()))persist();initial=null;render(true);
+if(hasPush&&Notification.permission==='granted')checkDevice(true);
+if(new URLSearchParams(location.search).get('alerts')==='1'){
+ history.replaceState(null,'',location.pathname);
+ reminders()
+}
 let refreshing=false;
 async function refreshCloud(){
  if(refreshing||deleting||pending||blocked||modal.open||document.hidden)return;
@@ -2014,6 +3661,7 @@ function submitForm(formEl){
  const common={site:f.site,client:f.client,contact:f.contact,note:f.note};
  switch(kind){
  case 'deleteCloud':return removeCloud(formEl);
+ case 'setupQR':return saveQR(b,f.upi);
  case 'editProfile':{
   const valid=typeof validUPI==='function'?validUPI:v=>/^[a-z0-9][a-z0-9._-]+@[a-z0-9][a-z0-9.-]+$/i.test(v);
   if(f.upi&&!valid(f.upi))fail('Enter a valid receiving UPI ID.');
@@ -2030,6 +3678,9 @@ function submitForm(formEl){
   if(d?.error)fail(d.error);
   const fields={...common,...calcFields(formEl),...(d||{}),deadline:f.deadline,at:d?(b?.at||d.rental.end):readTime(f.at)};
   fields.product=d?'Website rental':f.product==='App build'?'App build':'Website sale';
+  if(!d&&f.product===PHOTO)Object.assign(fields,photoDetails(f.photoQty,f.photoUnit));
+  else fields.photo=null;
+  if(d)fields.bonus=readGift(f.bonus);
   validateRedemption(db,b,fields);
   const n=total(fields);
   if(fields.base<=0&&!d)fail('Enter a project price.');
@@ -2038,7 +3689,7 @@ function submitForm(formEl){
   if(!d&&f.deadline&&f.deadline<iso(fields.at).slice(0,10))fail('The due date cannot be earlier than the invoice date.');
   if(b){
    if(b.voidAt)fail('This invoice was voided.');
-   Object.assign(b,fields);register(db,b.client);remember(db,b.site);return commit('',b)
+   Object.assign(b,fields);register(db,b.client);if(!b.photo)remember(db,b.site);return commit('',b)
   }
   const payment=checkPayment(f,n);
   const bill=makeBill(db,{type:d?'Rental':'Sale',...fields});
@@ -2056,7 +3707,7 @@ function submitForm(formEl){
   const start=!id&&!end&&range.start<=t&&t-range.start<60000?t:range.start;
   if(id&&(!r||!planned(r,t)))fail('The rental has already started or changed. Reopen it under Rentals.');
   if(r&&collected(r)&&key(r.client)!==key(common.client))fail('A payment is attached. Correct it before changing the customer.');
-  const rental=applyRentalTerms(f,{...common,id:id||uid(),start,since:start,bank:0,limit:0,endAt:end,rate,payments:r?.payments||[],used:r?.used||0,reservedAt:r?.reservedAt||t},end?range.fee:rentCost(Math.max(0,t-start),rate),!end);
+  const rental=applyRentalTerms(f,{...common,id:id||uid(),start,since:start,bank:0,limit:0,endAt:end,rate,payments:r?.payments||[],used:r?.used||0,bonus:giftOf(r),reservedAt:r?.reservedAt||t},end?range.fee:rentCost(Math.max(0,t-start),rate),!end);
   register(db,rental.client);
   if(id)db.running=db.running.filter(x=>x.id!==id);
   remember(db,rental.site);
@@ -2152,12 +3803,17 @@ async function restore(){
  input.click();
 }
 function exportCSV(){
- const type=page==='sales'?'Sale':page==='rentals'?'Rental':'',bills=sortedBills().filter(b=>!type||b.type===type);
+ const type=page==='sales'?'Sale':page==='rentals'?'Rental':'';
+ const bills=sortedBills().filter(b=>(!type||b.type===type)&&(billView!=='photos'||b.photo)&&fitsStatus(b));
  const detail=page==='billing'&&billView==='payments';
- const columns=detail?['Receipt','Invoice','Service','Website','Client','Payment date and time IST','Recorded IST','Payment method','Payment reference','Amount INR','Entry status','Voided IST','Correction reason']:['Invoice','Service','Website','Client','Contact','Issued IST','Due date','Started IST','Ended IST','Billable HH:MM:SS','Hourly rate INR','Gross INR','Discount INR','Coins redeemed','Coin discount INR','Coins earned','Total INR','Paid INR','Balance INR','Status','Payment references','Invoice note','Voided IST','Reason'];
+ const columns=detail?['Receipt','Invoice','Service','Project or service','Client','Payment date and time IST','Recorded IST','Payment method','Payment reference','Amount INR','Entry status','Voided IST','Correction reason']:['Invoice','Service','Project or service','Client','Contact','Issued IST','Due date','Started IST','Ended IST','Billable HH:MM:SS','Hourly rate INR','Gross INR','Discount INR','Coins redeemed','Coin discount INR','Coins earned','Total INR','Paid INR','Balance INR','Status','Payment references','Invoice note','Voided IST','Reason'];
  const rows=detail?allPayments(withAdvances(bills)).map(({p,b})=>[p.id,b.booking?"Booking "+b.id:b.id,productName(b),b.site,b.client,stamp(p.at),stamp(p.created),p.method,p.ref,p.amount/100,p.voidAt?'Void':'Recorded',p.voidAt?stamp(p.voidAt):'',p.reason||'']):bills.map(b=>{
   const r=b.rental;return [b.id,productName(b),b.site,b.client,b.contact,stamp(b.at),b.deadline,r?stamp(r.start):'',r?stamp(r.end):'',r?duration(r.length):'',r?r.rate/100:'',gross(b)/100,b.discount/100,b.voidAt?0:b.used||0,b.voidAt?0:usedDiscount(b)/100,earned(b),total(b)/100,paid(b)/100,due(b)/100,status(b),b.payments.filter(p=>!p.voidAt).map(p=>p.ref).join(' / '),b.note,b.voidAt?stamp(b.voidAt):'',b.reason||'']
  });
+ if(!detail){
+  columns.push('Photo quantity','Price per photo INR','Rental coins given');
+  rows.forEach((row,i)=>row.push(bills[i].photo?.qty||'',bills[i].photo?bills[i].photo.unit/100:'',giftOf(bills[i])))
+ }
  const safe=value=>{let s=String(value);if(/^\s*[=+\-@]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"'};
  exportFile((detail?'payments':page==='billing'?'invoices':page)+'-'+iso(now()).slice(0,10)+'.csv','\ufeff'+[columns,...rows].map(row=>row.map(safe).join(',')).join('\r\n'),'text/csv;charset=utf-8');
 }
@@ -2170,6 +3826,7 @@ function act(action,id){
  const r=rentalBy(id),b=billBy(id);
  if(deliveryAction(action,b)||rewardsAction(action,id))return;
  switch(action){
+ case 'outstanding':return go('billing','invoices','Outstanding');
  case 'go':return go(id);
  case 'close':return closeModal();
  case 'workspace':return workspace();
@@ -2180,6 +3837,7 @@ function act(action,id){
  case 'profile':return profile();
  case 'editProfile':return editProfile();
  case 'reminders':return reminders();
+ case 'enableDevice':case 'disableDevice':case 'testDevice':return changeDevice(action);
  case 'rentPayment':if(r)return rentalPaymentForm(r);return;
  case 'confirmDelete':return confirmDelete();
  case 'help':return help();
@@ -2190,11 +3848,16 @@ function act(action,id){
  case 'tab':
   query='';selectedStatus='All';
   if(page==='visitors')visitView=id;else billView=id;return render();
+ case 'saveQRImage':return saveQRImage(b);
+ case 'newQR':return newPaymentReference(b);
+ case 'viewQR':return qrJump();
+ case 'setupQR':return setupQR(b);
  case 'bill':if(b)return showBill(b);if(r)return manage(r);return;
  case 'newInvoice':return newInvoice();
  case 'pastRent':return saleForm(undefined,false,true);
  case 'repeat':return saleForm(b,true);
  case 'canva':return canvaExport(b);
+ case 'photoSale':return saleForm(undefined,false,false,null,true);
  case 'sale':return saleForm();
  case 'edit':return saleForm(b);
  case 'pay':return paymentForm(b);
@@ -2256,7 +3919,7 @@ document.addEventListener('input',ev=>{
  if(ev.target.closest('dialog form'))updateForm();
 });
 document.addEventListener('change',ev=>{
- if(ev.target.type==='datetime-local'&&ev.target.closest('dialog form'))updateForm();
+ if((ev.target.type==='datetime-local'||ev.target.name==='product')&&ev.target.closest('dialog form'))updateForm();
  if(ev.target.id==='period'){period=+ev.target.value;chart()}
  if(ev.target.id==='status'){selectedStatus=ev.target.value;$('#records').innerHTML=records()}
 });

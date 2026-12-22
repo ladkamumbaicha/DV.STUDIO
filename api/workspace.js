@@ -10,7 +10,7 @@ module.exports=async(req,res)=>{
  try{
   if(!connection)connection=new MongoClient(uri,{serverSelectionTimeoutMS:8000}).connect().catch(e=>{connection=null;throw e});
   const col=(await connection).db(process.env.MONGODB_DB||'dv_studio').collection('workspaces');
-  if(req.method==='GET'){const doc=await col.findOne({_id:'personal'});return res.json({data:doc?.data||null});}
+  if(req.method==='GET'){const doc=await col.findOne({_id:'personal'});return res.json({data:doc?.data||null,defaultUPI:(process.env.DV_UPI_ID||'').trim()});}
   if(req.method==='DELETE'){
    let request=req.body;
    if(typeof request==='string'){try{request=JSON.parse(request)}catch{return res.status(400).json({error:'Invalid confirmation.'})}}

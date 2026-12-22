@@ -11,7 +11,13 @@ The animated cursor ring follows a mouse and hides on touch screens, in dialogs,
 
 Export backups before switching deployments. The same URL and database are required for shared phone and desktop records. The Excel CSV option exports the current report. For Canva, import the downloaded PPTX. Email and WhatsApp open a draft or share menu for your confirmation.
 
-Set a receiving UPI ID under My profile → Edit profile for new bills. In this edition the invoice screen uses the existing external QR service, which receives the payment details. Verify each payment independently.
+UPI payment QR
+
+Open Billing and select an unpaid or partly paid invoice. Choose View QR next to Record payment. If you see Set up QR, enter the receiving UPI ID shown in your UPI app and choose Save and show QR. Check the receiver and balance before sharing. Saving a UPI ID when the profile has none also makes it available to other open bills with no ID.
+
+An existing invoice keeps its own valid UPI ID. If it has no ID, it uses the current profile. Use My profile → Edit profile to set the ID for future invoices. A new or previously unconfigured profile can also start with the DV_UPI_ID environment variable. Clearing the profile ID turns off this default. No receiving address is hardcoded. A malformed ID on an existing invoice needs confirmation on that invoice.
+
+The code is generated locally in the invoice, printed bill, PDF and Canva PPTX. The amount follows the outstanding balance. Paid and void invoices have no payment code. Verify each payment independently before recording it. Previously downloaded PDFs and Canva files stay unchanged. Download a fresh copy after adding your ID, changing amounts or recording a payment.
 
 Dashboard update
 
@@ -21,7 +27,32 @@ Dashboard update
 • Rentals accept advances, instalments and a due date. Use Manage → Payment & due date for a booking, or Record payment on the final invoice. Select Cash, Bank transfer, UPI, Card, Cheque or Other. Cash can use the generated receipt number. Enter a reference for other methods. The dashboard records payments that you have independently verified.
 • A booking's payments appear in Billing → Payments and move to the final invoice when the session ends. If a session ends early, check for any excess payment and handle any refund separately. Voiding a payment corrects a record and never sends money.
 • Use the exact customer name to apply DV Coins on sales and rentals. One DV Coin gives ₹2 off. A booking reserves the coins until invoiced. New coins accrue on recorded payment amounts once invoiced. The bill shows earned coins and any available after full payment under that bill's earning rule.
-• Review the bell or the Overview banner for unpaid amounts due today or overdue. In-dashboard alerts use the date in India. They include partial payments and flagged rental estimates. They update while the dashboard is open and on your next visit. No background push notifications or customer messages are sent.
+• Review the bell or the Overview banner for unpaid amounts due today or overdue. In-dashboard alerts use the date in India. They include partial payments and flagged rental estimates. They update while the dashboard is open and on your next visit. Optional device reminders use Web Push. No customer messages are sent.
 • Settings → Delete data opens a confirmation screen and offers an optional JSON backup. Type DELETE and choose Delete server data to remove the current studio workspace from MongoDB. This resets the server's invoices, numbering, active rentals, payments, customers, coins, sites and saved profile. Your PIN, deployment configuration, downloaded files, local browser storage, other databases and any provider-managed backups remain untouched. Avoid reusing old invoice numbers by setting the next number before creating a new bill. If records change during confirmation, reload and review them first.
 • Deploy the entire folder so the updated API and dashboard match. Close older tabs and reload the same deployment on all devices.
 
+
+Photoshop photo sales
+Open Sales → Photo sale or select Photoshop photos in New sale. Enter a client, quantity and unit price. There is no photo name or upload. The fixed service description, number of photos, rate and subtotal appear on the bill. Sales → Photos shows the photo invoices. Standard discounts, DV Coins, payment history and due dates still apply.
+
+Outstanding
+The card shows the combined unpaid and partially paid invoice balance. Click it to open those invoices. Its 14-day graph estimates each closing balance using invoice dates, payments, voids and the latest edited totals. Deposits recorded before an invoice reduce the amount when that invoice starts. Open booking estimates stay in Payment alerts until invoiced.
+
+Device notifications on Vercel
+1. Keep MONGODB_URI, DV_PIN and any existing MONGODB_DB or DV_UPI_ID values. Use a strong private DV_PIN for a public deployment.
+2. In your project's Production environment variables set CRON_SECRET to a new random value of at least 16 characters, different from your login PIN. A 32-byte value generated by a password manager works well. Keep it server-side. Vercel supplies this value to the daily job. The app uses VERCEL_PROJECT_PRODUCTION_URL or VERCEL_URL by default for the Web Push contact. If those variables are unavailable, set VAPID_SUBJECT to your public production HTTPS URL or a mailto contact.
+3. Deploy this entire extracted project to production. Use the Other framework setting and standard npm install. Include api, vercel.json, package.json, sw.js, the web manifest and icons. Check that the daily /api/alerts cron appears in Vercel. The schedule targets 04:00 UTC, around 9:30 AM IST. Actual execution and delivery times can vary.
+4. Open the deployed HTTPS site on each device. On iPhone or iPad with iOS/iPadOS 16.4 or later, use Safari → Share → Add to Home Screen, then launch DV Studio from that icon. On a compatible Android or desktop browser you can also install the web app for easier access.
+5. Unlock the workspace. Select the bell → Enable notifications and allow notifications. Choose Send test to verify that the browser and operating system display them. Allow lock-screen notifications in your device settings if desired. Use Turn off on the same device to unsubscribe.
+
+The scheduled summary counts due and overdue unpaid balances, including partially paid invoices and eligible rental estimates. It excludes settled and void bills. It never includes names or amounts on the lock screen. Tapping it opens the payment alerts list after sign-in. No customer is messaged. Items created after the daily check appear immediately inside the dashboard and are included in the next daily check if still unpaid. Delivery may be delayed or suppressed by the browser, operating system, network or Focus settings.
+
+Web Push keys are generated once on the server at opt-in. Subscriptions and keys are stored privately beside this workspace in MongoDB and excluded from JSON backups and the dashboard data response. Delete server data also removes the registrations and keys. Re-enable notifications after deleting or replacing the database. Previously delivered notifications are controlled by the device.
+
+
+
+Rental DV Coins
+Give coins adds a bonus to a rental when you issue its invoice. Redeem coins can use the new bonus and the customer's existing available balance together. Each coin takes ₹2 off. Automatic rewards for money received stay separate. A scheduled or active rental reserves only the part of the redemption taken from the existing wallet. Unused gifts are credited when the bill is created. Editing replaces the award. Voiding an invoice reverses its coin entries.
+
+Payment QR
+View QR → Save QR downloads a standalone PNG with a direct UPI payment request. No expiring image link is needed. The clock and due date never change the code. DV Studio hides it on a fully paid or void bill. A change to the balance or payment history can change the code. Old images and PDFs cannot be revoked or updated remotely. Always share the latest copy. A bank or UPI app can still refuse a request. If the app asks for a new reference, first check for a pending or completed payment, then choose New reference and send a fresh copy only when appropriate.
