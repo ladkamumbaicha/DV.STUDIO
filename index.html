@@ -554,9 +554,34 @@ form[data-kind=deleteCloud] button[type=submit]{background:#ff998c;color:#240f09
 @media(max-width:540px){.payQR .qrTools{justify-content:center}.rentCoins .coinInputs{gap:9px}}
 @media(max-width:345px){.rentCoins .coinInputs{grid-template-columns:1fr}}
 
+.locked{display:grid;place-items:center;min-height:100svh;background:radial-gradient(ellipse at 60% 5%,#283020,transparent 64%),#0f100f}
+body.locked>:not(#gate){display:none!important}
+#gate{width:min(91vw,410px);padding:clamp(24px,5vw,38px);border:1px solid #ffffff22;border-radius:27px;background:linear-gradient(150deg,#ffffff0d,#ffffff02),#171916;box-shadow:0 25px 85px #0007}
+#gate .logo span,#gate h1 span{color:var(--green)}
+.gateBadge{font-size:11px;font-weight:bold;letter-spacing:.18em;color:var(--green)}
+#gate h1{font-size:clamp(30px,5vw,40px);margin:34px 0 6px;letter-spacing:-.06em}
+#gate p{font-size:15px;color:var(--dim);margin:0 0 25px}
+#gate label{font-weight:bold;font-size:14px}
+.secretRow{position:relative;margin:8px 0}
+#secret{height:54px;font-size:17px;padding-right:55px;width:100%}
+#eye{display:grid;place-items:center;position:absolute;right:3px;top:3px;width:48px;height:48px;color:var(--dim);border:0;background:none;cursor:pointer}
+#eye[aria-pressed=false] .slash{display:none}
+#gate output{font-size:14px;color:#ffbb92}
+#gate .primary{width:100%;margin-top:16px}
+.autoReward{font-size:.84rem;color:var(--cyan);flex-basis:100%;line-height:1.45}
+.redeem .autoReward{margin:0;color:var(--cyan)}
 </style>
 </head>
-<body>
+<body class="locked">
+<form id="gate">
+<div class="between"><span class="logo">dv<span>.</span></span><span class="gateBadge">DV STUDIO</span></div>
+<h1>Welcome back<span>.</span></h1><p>Enter your PIN to open your workspace.</p>
+<label for="secret">Studio PIN</label>
+<div class="secretRow"><input required type="password" id="secret" name="secret" autocomplete="current-password" autocapitalize="off" spellcheck="false" placeholder="Enter PIN">
+<button type="button" id="eye" aria-label="Show PIN" aria-pressed="false"><svg viewBox="0 0 24 24" width="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M3 3L21 21"/></svg></button></div>
+<output role="alert"></output>
+<button type="submit" class="btn primary">Unlock studio</button></form>
+
 <header><div class="wrap top" id="nav"></div></header>
 <div class="warn" id="warning" role="alert" hidden></div>
 <main class="wrap" id="main"></main>
@@ -569,21 +594,40 @@ form[data-kind=deleteCloud] button[type=submit]{background:#ff998c;color:#240f09
 'use strict';
 (async function(){
 document.body.style.visibility='hidden';
-let pin=sessionStorage.getItem('dvCloudPin')||prompt('DV Studio — enter PIN');
+let pin=sessionStorage.getItem('dvCloudPin')||'';
 let deleting=false,cloudRevision=null, pending=0, blocked=false, queue=Promise.resolve();
 async function cloud(method='GET',body){
  const response=await fetch('/api/workspace',{method,cache:'no-store',headers:{Authorization:'Bearer '+(pin||''),'Content-Type':'application/json'},...(body?{body:JSON.stringify(body)}:{})});
  const result=await response.json();if(!response.ok)throw Error(result.error||'Cloud connection failed');return result;
 }
 let initial,defaultUPI='';
-try{const workspace=await cloud();initial=workspace.data;defaultUPI=workspace.defaultUPI||'';sessionStorage.setItem('dvCloudPin',pin);}
-catch(err){sessionStorage.removeItem('dvCloudPin');document.body.innerHTML='<main style="padding:40px">Unable to open cloud workspace. Check your PIN and Vercel database settings. <button onclick="location.reload()">Try again</button></main>';document.body.style.visibility='visible';return;}
+const gate=document.getElementById('gate'),secret=gate.elements.secret,eye=gate.querySelector('#eye'),unlock=gate.querySelector('[type=submit]'),problem=gate.querySelector('output');
+function reveal(on){
+ secret.type=on?'text':'password';eye.setAttribute('aria-label',on?'Hide PIN':'Show PIN');eye.setAttribute('aria-pressed',String(on));
+}
+eye.onclick=()=>{reveal(secret.type==='password');secret.focus()};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)reveal(false)});
+while(true){
+ if(!pin){
+  document.body.style.visibility='visible';secret.focus();
+  await new Promise(resolve=>{gate.onsubmit=event=>{event.preventDefault();if(secret.value){pin=secret.value;resolve()}}});
+ }
+ reveal(false);secret.value='';secret.disabled=eye.disabled=unlock.disabled=true;unlock.textContent='Checking…';problem.textContent='';
+ try{
+  const workspace=await cloud();initial=workspace.data;defaultUPI=workspace.defaultUPI||'';
+  sessionStorage.setItem('dvCloudPin',pin);break
+ }catch(err){
+  pin='';sessionStorage.removeItem('dvCloudPin');secret.disabled=eye.disabled=unlock.disabled=false;unlock.textContent='Unlock studio';
+  problem.textContent=/incorrect|unauthorized|invalid pin/i.test(err.message)?'Incorrect PIN. Try again.':'Could not unlock. Check your PIN and connection.';
+ }
+}
+gate.remove();document.body.classList.remove('locked');
 document.body.style.visibility='visible';
 
 let docsReady,invoicePDF,canvaExport;
 function initDocuments(){
  if(!docsReady)docsReady=new Promise((resolve,reject)=>{
-  const node=document.createElement('script');node.src='documents-7abe17c3f2.js';node.fetchPriority='low';
+  const node=document.createElement('script');node.src='documents-dba9bea080.js';node.fetchPriority='low';
   node.onload=()=>{
    try{
     ({invoicePDF,canvaExport}=window.dvInvoiceTools({$,modal,clock,coinText,date,due,duration,e,earned,exportFile,gross,isDemo,money,paid,productName,rewardLine,stamp,status,total,usedDiscount,invoiceZip,paymentIntent,qrMatrix,qrPng,invoiceUPI}));
@@ -2056,8 +2100,8 @@ function withAdvances(books,s=db){
 }
 function finish(s,r,at){
  const length=elapsed(r,at),base=charge(r,at);
- const used=Math.max(0,Math.min(r.used||0,allowance(s,r.client,r.id,giftOf(r)),Math.floor((base-collected(r))/COIN)));
- const b=makeBill(s,{type:'Rental',at,site:r.site,client:r.client,contact:r.contact,base,used,bonus:giftOf(r),
+ const used=Math.max(0,Math.min(r.autoRedeem?allowance(s,r.client,r.id):r.used||0,allowance(s,r.client,r.id,giftOf(r)),Math.floor((base-collected(r))/COIN)));
+ const b=makeBill(s,{type:'Rental',onIssue:!!r.onIssue,at,site:r.site,client:r.client,contact:r.contact,base,used,bonus:giftOf(r),
   deadline:r.deadline||'',payments:r.payments||[],rental:{start:r.start,end:at,length,rate:r.rate},note:r.note});
  s.running=s.running.filter(v=>v.id!==r.id);return b;
 }
@@ -2115,6 +2159,7 @@ function validateBackup(s){
  const used=new Set(),unique=x=>id(x)&&!used.has(x)&&used.add(x);
  for(const b of s.bills){
   if(!b||!unique(b.id)||!/^DV-\d+$/.test(b.id)||+b.id.slice(3)>s.seq||!['Sale','Rental'].includes(b.type)||!['site','client','contact','note'].every(k=>str(b[k]))||!integer(b.base)||!integer(b.discount)||!time(b.at)||!time(b.created)||!profile(b.seller)||!validDate(b.deadline)||!Array.isArray(b.extras)||!Array.isArray(b.payments)||!b.extras.every(l=>str(l.name)&&integer(l.cost)))return false;
+  if(b.onIssue!==undefined&&typeof b.onIssue!=='boolean')return false;
   if(b.qrKey!==undefined&&(typeof b.qrKey!=='string'||!/^[a-z0-9]{1,12}$/i.test(b.qrKey)))return false;
   if(b.bonus!==undefined&&(b.type!=='Rental'||!validGift(b.bonus)))return false;
   if(b.photo&&(b.type!=='Sale'||b.product!==PHOTO||b.site!==PHOTO||!integer(b.photo.qty)||b.photo.qty<1||b.photo.qty>99999||!integer(b.photo.unit)||b.photo.unit<1||b.photo.qty*b.photo.unit!==b.base))return false;
@@ -2122,7 +2167,7 @@ function validateBackup(s){
   if(!b.payments.every(p=>unique(p.id)&&/^RC-\d+$/.test(p.id)&&+p.id.slice(3)<=s.receipts&&integer(p.amount)&&methods.includes(p.method)&&str(p.ref)&&time(p.at)&&time(p.created)&&(!p.voidAt||time(p.voidAt))))return false;
   if(!integer(total(b))||(total(b)<paid(b)&&b.type!=='Rental')||(b.voidAt&&!time(b.voidAt)))return false;
  }
- const rentalExtras=r=>(r.bonus===undefined||validGift(r.bonus))&&(r.deadline===undefined||validDate(r.deadline))&&(r.used===undefined||integer(r.used))&&
+ const rentalExtras=r=>(r.autoRedeem===undefined||typeof r.autoRedeem==='boolean')&&(r.onIssue===undefined||typeof r.onIssue==='boolean')&&(r.bonus===undefined||validGift(r.bonus))&&(r.deadline===undefined||validDate(r.deadline))&&(r.used===undefined||integer(r.used))&&
   (r.payments===undefined||Array.isArray(r.payments)&&r.payments.every(p=>p&&unique(p.id)&&/^RC-\d+$/.test(p.id)&&+p.id.slice(3)<=s.receipts&&integer(p.amount)&&p.amount>0&&time(p.at)&&time(p.created)&&methods.includes(p.method)&&str(p.ref)&&(!p.voidAt||time(p.voidAt))));
  return s.running.every(r=>r&&rentalExtras(r)&&unique(r.id)&&str(r.client)&&str(r.contact)&&str(r.note)&&str(r.site)&&time(r.start)&&(r.since===0||time(r.since))&&integer(r.bank)&&integer(r.limit)&&(!r.endAt||time(r.endAt)&&r.endAt>r.start)&&integer(r.rate)&&r.rate>0)&&s.visits.every(v=>unique(v.id)&&str(v.site)&&str(v.user)&&time(v.start)&&integer(v.end)&&integer(v.expire));
 }
@@ -2144,7 +2189,7 @@ function giftInput(f){
  return validGift(value)?value:0
 }
 
-const earned=b=>b.voidAt||!b.step?0:Math.floor(Math.min(paid(b),total(b))/b.step);
+const earned=b=>b.voidAt||!b.step?0:Math.floor((b.onIssue?total(b):Math.min(paid(b),total(b)))/b.step);
 const PHOTO='Photoshop photos';
 function photoDetails(qty,unit){
  const quantity=Number(qty),price=paisa(unit);
@@ -2252,7 +2297,9 @@ function wallet(s,c,omitId){
   spent+=paid(b);
   if(giftOf(b))log.push({delta:giftOf(b),reason:'Rental gift · '+b.site,at:b.created,bill:b.id});
   if(b.used)log.push({delta:-b.used,reason:'Discount on '+b.site,at:b.created,bill:b.id});
-  if(b.step){
+  if(b.onIssue){
+   if(earned(b))log.push({delta:earned(b),reason:'Invoice reward · '+b.site,at:b.created,bill:b.id})
+  }else if(b.step){
    let amount=0;
    for(const p of b.payments.filter(v=>!v.voidAt).sort((a,z)=>a.at-z.at)){
     const next=Math.min(total(b),amount+p.amount),delta=Math.floor(next/b.step)-Math.floor(amount/b.step);amount=next;
@@ -2296,7 +2343,7 @@ function rewardLine(b){
  return pieces.join(' · ')
 }
 function ruleText(){
- return db.step?'Earn 1 coin for every '+money(db.step)+' received per bill.':'Automatic earning is off.';
+ return db.step?'Earn 1 coin for every '+money(db.step)+' of the discounted invoice total.':'Automatic earning is off.';
 }
 function customerPage(){
  const list=balances(db),available=list.reduce((n,w)=>n+w.available,0),discounts=current().reduce((n,b)=>n+usedDiscount(b),0);
@@ -2316,7 +2363,7 @@ function customerTable(){
 }
 function rulesForm(){
  form('DV Coin rules',`<div class="summary"><h3>1 DV Coin = ₹2 off</h3><p>Apply coins on website sales, app builds and rentals. Rental coins are earned when invoiced.</p></div>
- ${amountField('Payment needed to earn one coin (₹)','step',db.step/100,'required')}
+ ${amountField('Bill amount per coin (₹)','step',db.step/100,'required')}
  <p id="ruleExample" class="muted"></p>
  <p class="muted">Only new bills use the updated rule. Each bill combines instalments before calculating whole coins. Voiding a receipt recalculates its coins. Outstanding rewards can still be used when earning is off.</p>`,'Save rules','rules');
  updateForm()
@@ -2378,7 +2425,7 @@ function rewardsAction(action,id){
   case 'customerSale':saleForm(undefined,false,false,c);break;
   case 'shareBalance':sharePanel(null,'whatsapp',c);break;
   case 'maxCoins':{
-   const f=$('dialog form');f.elements.used.value=coinLimit(f);updateForm();break;
+   const f=$('dialog form');f.dataset.manual='1';f.elements.used.value=coinLimit(f);updateForm();break;
   }
   case 'rewardsCSV':{
    const rows=[['Customer','Email','WhatsApp','Paid INR','Coins credited','Coins used or removed','Balance','Available discount INR'],...balances(db).map(w=>[w.c.name,w.c.email,w.c.phone,w.spent/100,w.credit,w.debit,w.balance,w.available*2])];
@@ -2396,7 +2443,7 @@ function rentalCoins(b,edit){
  <div class="between"><b>${icon('rewards',18)} DV Coins</b><span id="walletBefore">0 available</span></div>
  <div class="coinInputs">${amount('Give coins','bonus',gift)}${amount('Redeem coins','used',redeem)}</div>
  <div class="between"><small id="coinsAvailable" aria-live="polite"></small>${btn('maxCoins','Use max','','slim')}</div>
- <small class="coinHint">Use new coins on this bill. Each coin takes ₹2 off. Unused gifts go to the wallet when billed. Automatic rewards stay separate.</small></section>`
+ <small class="autoReward" aria-live="polite"></small><small class="coinHint">Wallet coins apply automatically at ₹2 each. Give coins adds an optional bonus. Edit Redeem coins to change the discount.</small></section>`
 }
 function displayRentalCoins(f,available,max){
  const used=Number(f.elements.used.value||0),bonus=giftInput(f);
@@ -2410,7 +2457,7 @@ function displayRentalCoins(f,available,max){
 
 function redeemFields(b,edit){
  return `<div class="redeem"><div><b>${icon('rewards',17)} DV Coins</b><small id="coinsAvailable"></small></div>
- <div class="useCoins"><input type="number" name="used" min="0" step="1" value="${edit?(b.used||0):0}" aria-label="Coins to redeem">${btn('maxCoins','Use max','','slim')}</div></div>`
+ <div class="useCoins"><input type="number" name="used" min="0" step="1" value="${edit?(b.used||0):0}" aria-label="Coins to redeem">${btn('maxCoins','Use max','','slim')}</div><small class="autoReward" aria-live="polite"></small></div>`
 }
 function coinLimit(f,available=allowance(db,f.elements.client?.value||'',f.dataset.id,giftInput(f))){
  if($('#rentBalance'))return rentalAmounts(f).max;
@@ -2423,7 +2470,7 @@ function updateRewardsForm(f){
  const el=f.elements;
  if(el.step&&$('#ruleExample')){
   const amount=paisa(el.step.value);
-  $('#ruleExample').textContent=amount?'A ₹1,500 payment would earn '+coinText(Math.floor(150000/amount))+'. Enter zero to pause automatic earning.':'Automatic earning is off. You can still credit coins manually.'
+  $('#ruleExample').textContent=amount?'A ₹1,500 bill would earn '+coinText(Math.floor(150000/amount))+'. Enter zero to pause automatic earning.':'Automatic earning is off. You can still credit coins manually.'
  }
  if(el.used&&$('#rentBalance')){updateRentalPayment(f);return}
  if(el.used){
@@ -2524,7 +2571,7 @@ function recipientLink(channel,to,subject,body){
  if(!body.trim())fail('Add a message.');
  if(channel==='whatsapp'){
   const n=whatsNumber(to);if(!n)fail('Enter the full phone number and country code, or a 10-digit Indian mobile number.');
-  return 'https://wa.me/'+n+'?text='+encodeURIComponent(body)
+  return 'https://web.whatsapp.com/send?phone='+n+'&text='+encodeURIComponent(body)
  }
  if(!validEmail(to)||/[\r\n]/.test(subject))fail('Check the email address and subject.');
  return 'mailto:'+encodeURIComponent(to).replace('%40','@')+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body.replace(/\r?\n/g,'\r\n'));
@@ -2554,6 +2601,7 @@ function sharePanel(b,channel,person){
  <div id="deliveryStatus" class="deliveryStatus" role="status" hidden></div>
  <div class="actions shareBtns">
  ${btn('openRecipient',email?'Open email app':'Open WhatsApp',email?'mail':'chat','primary',handle)}
+ ${!email?btn('waWeb','WhatsApp Web','chat','',handle):''}
  ${email?btn('eml','Draft with PDF','download','',handle):''}
  ${b&&canSendPDF()?btn('nativeShare','Share PDF','share','',handle):''}
  </div>
@@ -2563,8 +2611,8 @@ function sharePanel(b,channel,person){
 function deliveryAction(action,b){
  switch(action){
   case 'getPDF':downloadPDF(b);return true;
-  case 'email':sharePanel(b,'email');return true;
-  case 'wa':sharePanel(b,'whatsapp');return true;
+  case 'email':openInvoiceApp(b,'email');return true;
+  case 'wa':openInvoiceApp(b,'whatsapp');return true;
   case 'nativeShare':nativePDF(b);return true;
   case 'copyMessage':{
    const el=$('#shareForm textarea');el.select();
@@ -2572,9 +2620,13 @@ function deliveryAction(action,b){
    if(navigator.clipboard?.writeText)navigator.clipboard.writeText(el.value).then(()=>shareNotice('Message copied.')).catch(fallback);else fallback();
    return true;
   }
-  case 'openRecipient':case 'eml':{
+  case 'openRecipient':case 'waWeb':case 'eml':{
    const channel=$('#shareForm').dataset.mode,to=$('[name="recipient"]').value.trim(),subject=$('[name="subject"]')?.value.trim()||'',body=$('[name="message"]').value;
    try{
+    if(action==='openRecipient'){
+     if(to)recipientLink(channel,to,subject,body);
+     launchApp(channel,to,subject,body);return true
+    }
     const url=recipientLink(channel,to,subject,body);
     if(action==='eml'){
      const draft=mailDraft(to,subject,body,fileStem(b)+'.pdf',invoicePDF(b,isDemo()));
@@ -2866,7 +2918,7 @@ function form(title,body,submit,kind,id='',wide=''){
 function field(label,name,value='',type='text',extra='',cls=''){
  return `<label class="field ${cls}"><span>${label}</span><input name="${name}" type="${type}" value="${e(value)}" ${extra}></label>`
 }
-const amountField=(label,name,value='',extra='')=>field(label,name,value,'number','step="0.01" min="0" max="999999999" placeholder="0.00" '+extra);
+const amountField=(label,name,value='',extra='')=>field(label,name,value,'number','step="0.01" inputmode="decimal" min="0" max="999999999" placeholder="0.00" '+extra);
 const dateTime=(label,name,t=now(),extra='')=>field(label+' · IST',name,iso(t),'datetime-local','required min="2000-01-01T00:00" step="1" '+extra);
 const options=(list,value)=>list.map(v=>`<option ${v===value?'selected':''}>${e(v)}</option>`).join('');
 const select=(label,name,values,value='')=>`<label class="field"><span>${label}</span><select name="${name}">${options(values,value)}</select></label>`;
@@ -3511,7 +3563,7 @@ function updateForm(){
   $('#rentalCalculation').textContent=d.error||duration(d.rental.length)+' billable (hh:mm:ss)';
   $('#rentalFee').textContent=d.error?'':money(d.base,true);
  }
- updateRewardsForm(f);
+ autoCoins(f);updateRewardsForm(f);previewCoins(f);
  if(el.base)$('#formTotal').textContent='Total '+money(total(calcFields(f)),true);
  if(el.received){
   const active=Number(el.received.value)>0,cash=el.method.value==='Cash';
@@ -3655,6 +3707,10 @@ let restoring=null;
 function submitForm(formEl){
  const {id,kind}=formEl.dataset, f=Object.fromEntries(Array.from(new FormData(formEl),([k,v])=>[k,typeof v==='string'?v.trim():v]));
  if(!requireLatest())return;
+ for(const k of ['client','customerName']){
+  const value=f[k];if(!value||account(db,value))continue;
+  if(cleanPerson(value)!==value||!/[\p{L}]/u.test(value))fail('Enter a name using letters, without numbers.')
+ }
  for(const input of formEl.querySelectorAll('[required]'))if(!input.disabled&&!input.value.trim())fail('Complete the required fields.');
  const b=billBy(id),r=rentalBy(id),t=now();
  if(['customer','rules','adjust'].includes(kind)&&submitRewards(kind,id,f))return;
@@ -3692,7 +3748,7 @@ function submitForm(formEl){
    Object.assign(b,fields);register(db,b.client);if(!b.photo)remember(db,b.site);return commit('',b)
   }
   const payment=checkPayment(f,n);
-  const bill=makeBill(db,{type:d?'Rental':'Sale',...fields});
+  const bill=makeBill(db,{onIssue:true,type:d?'Rental':'Sale',...fields});
   if(payment)pay(db,bill,...payment);
   return commit('',bill)
  }
@@ -3708,6 +3764,8 @@ function submitForm(formEl){
   if(id&&(!r||!planned(r,t)))fail('The rental has already started or changed. Reopen it under Rentals.');
   if(r&&collected(r)&&key(r.client)!==key(common.client))fail('A payment is attached. Correct it before changing the customer.');
   const rental=applyRentalTerms(f,{...common,id:id||uid(),start,since:start,bank:0,limit:0,endAt:end,rate,payments:r?.payments||[],used:r?.used||0,bonus:giftOf(r),reservedAt:r?.reservedAt||t},end?range.fee:rentCost(Math.max(0,t-start),rate),!end);
+  rental.autoRedeem=formEl.dataset.manual!=='1'&&(!r||!!r.autoRedeem);
+  rental.onIssue=r?!!r.onIssue:true;
   register(db,rental.client);
   if(id)db.running=db.running.filter(x=>x.id!==id);
   remember(db,rental.site);
@@ -3718,6 +3776,7 @@ function submitForm(formEl){
  case 'rentPayment':{
   if(!r||expired(r,t))fail('This rental has ended. Open its invoice in Billing.');
   const updated=applyRentalTerms(f,r,projectedFee(r,t),!r.endAt&&!r.limit);
+  if(formEl.dataset.manual)updated.autoRedeem=false;
   Object.assign(r,updated);register(db,r.client);persist();render();manage(r);return
  }
  case 'end':{
@@ -3725,7 +3784,7 @@ function submitForm(formEl){
   if(planned(r,t))fail('This rental has not started.');
   const end=Math.min(t,stopAt(r)||t);
   const final=applyRentalTerms(f,r,charge(r,end));
-  return commit('',finish(db,final,end))
+  final.autoRedeem=false;return commit('',finish(db,final,end))
  }
  case 'limit':{
   if(!r)fail('The session has ended.');
@@ -3817,6 +3876,62 @@ function exportCSV(){
  const safe=value=>{let s=String(value);if(/^\s*[=+\-@]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"'};
  exportFile((detail?'payments':page==='billing'?'invoices':page)+'-'+iso(now()).slice(0,10)+'.csv','\ufeff'+[columns,...rows].map(row=>row.map(safe).join(',')).join('\r\n'),'text/csv;charset=utf-8');
 }
+function appDraft(channel,to,subject,message){
+ if(channel==='whatsapp'){
+  const phone=whatsNumber(to);
+  return 'whatsapp://send?'+(phone?'phone='+phone+'&':'')+'text='+encodeURIComponent(message)
+ }
+ return 'mailto:'+(validEmail(to)?encodeURIComponent(to).replace('%40','@'):'')+'?subject='+encodeURIComponent(subject.replace(/[\r\n]/g,' '))+'&body='+encodeURIComponent(message.replace(/\r?\n/g,'\r\n'))
+}
+function launchApp(channel,to,subject,message){
+ const url=appDraft(channel,to,subject,message);
+ if(url.length>(channel==='email'?2000:7500))return shareNotice('Shorten the message or use Share PDF.');
+ const a=document.createElement('a');a.href=url;modal.appendChild(a);a.click();a.remove();
+ shareNotice('Review the draft in your app. To include the PDF, use Share PDF or attach the download.')
+}
+function openInvoiceApp(b,channel){
+ const to=recipient(b,account(db,b.client),channel);
+ sharePanel(b,channel);
+ launchApp(channel,to,$('#shareForm [name="subject"]')?.value||'',invoiceMessage(b,isDemo()))
+}
+const personField=el=>['customerName','client'].includes(el.name);
+const cleanPerson=value=>value.replace(/[^\p{L}\p{M} .’'&\-]/gu,'');
+document.addEventListener('beforeinput',ev=>{
+ const el=ev.target;
+ if(!el.closest('dialog form')||ev.isComposing||!ev.data)return;
+ if(el.type==='number'&&!(el.step==='0.01'?/^[0-9.]+$/:/^\d+$/).test(ev.data))ev.preventDefault();
+ if(personField(el)&&cleanPerson(ev.data)!==ev.data)ev.preventDefault()
+},true);
+document.addEventListener('paste',ev=>{
+ const el=ev.target;if(!el.closest('dialog form')||el.type!=='number')return;
+ const value=ev.clipboardData.getData('text').trim();
+ if(!(el.step==='0.01'?/^\d+(?:\.\d{1,2})?$/:/^\d+$/).test(value)){ev.preventDefault();toast('Paste a number only.')}
+},true);
+document.addEventListener('input',ev=>{
+ const el=ev.target;if(!el.closest('dialog form')||ev.isComposing)return;
+ if(personField(el)&&el.value!==cleanPerson(el.value)&&!account(db,el.value))el.value=cleanPerson(el.value);
+ if(el.type==='number'&&/[eE]/.test(el.value))el.value='';
+ if(el.name==='used')el.form.dataset.manual='1';
+ if(el.name==='client')delete el.form.dataset.manual
+},true);
+function autoCoins(f){
+ const el=f.elements;
+ if(!el.used)return;
+ const existing=billBy(f.dataset.id)||rentalBy(f.dataset.id);
+ if(existing&&!existing.autoRedeem||f.dataset.manual)return;
+ const available=allowance(db,el.client?.value||existing?.client||'',f.dataset.id);
+ const cap=coinLimit(f,available);
+ el.used.value=Math.min(available,Number.isFinite(cap)?cap:0)
+}
+function previewCoins(f){
+ const hint=f.querySelector('.autoReward');if(!hint)return;
+ const b=billBy(f.dataset.id);
+ const net=$('#rentBalance')?rentalAmounts(f).net:total(calcFields(f));
+ const step=b?b.step:db.step;
+ const auto=step&&Number.isFinite(net)?Math.max(0,Math.floor(net/step)):0;
+ hint.textContent=(b&&!b.onIssue?'After full payment':'On invoice')+' · +'+coinText(auto)+(giftInput(f)?' + '+giftInput(f)+' extra':'')
+}
+
 function act(action,id){
  if(['canva','getPDF','nativeShare','eml'].includes(action)&&typeof invoicePDF!=='function'){
   const requested=modal.firstElementChild;

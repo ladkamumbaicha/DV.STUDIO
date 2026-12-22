@@ -28,14 +28,22 @@ function invoicePDF(b){
   return push(`<< /Type /Font /Subtype /Type0 /BaseFont /${name} /Encoding /Identity-H /DescendantFonts [${cid} 0 R] /ToUnicode ${unic} 0 R >>`)
  });
  for(const page of layout){
-  const ops=[color('FBFBF7')+' 0 0 '+width+' '+height+' re f'],images=[];
+  const ops=[color('FBFBF7')+' 0 0 '+width+' '+height+' re f'],images=[],links=[];
   for(const obj of page){
    const {x,y,w,h,value,bold,size,ink,bg,right}=obj;
+   if(obj.link){
+    const uri=Array.from(enc.encode(obj.link),v=>v.toString(16).padStart(2,'0')).join('');
+    links.push(push('<< /Type /Annot /Subtype /Link /Rect ['+[x,height-y-h,x+w,height-y].map(dec).join(' ')+'] /Border [0 0 0] /A << /S /URI /URI <'+uri+'> >> >>')+' 0 R')
+   }
    if(obj.qr){
     const scale=w/obj.qr.side;
     ops.push('q 1 1 1 rg '+[x,height-y-h,w,h].map(dec).join(' ')+' re f 0 0 0 rg');
     for(const [a,d,n] of obj.qr.runs)ops.push([x+a*scale,height-y-(d+1)*scale,n*scale+.018,scale+.018].map(dec).join(' ')+' re');
     ops.push('f Q');continue
+   }
+   if(obj.round){
+    const a=x,d=height-y-h,r=h/2,t=d+h,v=x+w,k=r*.552285;
+    ops.push(color(bg),[a+r,d,'m',v-r,d,'l',v-r+k,d,v,d+r-k,v,d+r,'c',v,d+r+k,v-r+k,t,v-r,t,'c',a+r,t,'l',a+r-k,t,a,d+r+k,a,d+r,'c',a,d+r-k,a+r-k,d,a+r,d,'c f'].join(' '));continue
    }
    if(bg){ops.push(`${color(bg)} ${dec(x)} ${dec(height-y-h)} ${dec(w)} ${dec(h)} re f`);continue}
    if(!value)continue;
@@ -59,7 +67,7 @@ function invoicePDF(b){
    }
   }
   const content=stream(ops.join('\n'));
-  ids.push(push(`<< /Type /Page /Parent ${pages} 0 R /MediaBox [0 0 ${width} ${height}] /Resources << /Font << /F0 ${fonts[0]} 0 R /F1 ${fonts[1]} 0 R >> /XObject << ${images.join(' ')} >> >> /Contents ${content} 0 R >>`));
+  ids.push(push(`<< /Type /Page /Parent ${pages} 0 R /MediaBox [0 0 ${width} ${height}] /Resources << /Font << /F0 ${fonts[0]} 0 R /F1 ${fonts[1]} 0 R >> /XObject << ${images.join(' ')} >> >> /Annots [${links.join(' ')}] /Contents ${content} 0 R >>`));
  }
  objects[cat]=raw('<< /Type /Catalog /Pages '+pages+' 0 R >>');
  objects[pages]=raw('<< /Type /Pages /Count '+ids.length+' /Kids ['+ids.map(i=>i+' 0 R').join(' ')+'] >>');
@@ -115,7 +123,7 @@ function invoicePptx(b){
  return invoiceZip(files);
 }
 function invoiceLayout(b ){
- const W=595.2756, L=38,R=W-L,A=R-L, paper='FBFBF7',ink='141713',muted='555F51',lime='D5FA62',rule='CBD1C7',r=b.rental,s=b.seller;
+ const W=595.2756, L=27,R=W-L,A=R-L, paper='FBFBF7',ink='141713',muted='555F51',lime='D5FA62',rule='CBD1C7',r=b.rental,s=b.seller;
  const pages=[];
  let page,y=0;
  const ctx=document.createElement('canvas').getContext('2d');
@@ -146,13 +154,26 @@ function invoiceLayout(b ){
  function newPage(){
   page=[];pages.push(page);
   const first=pages.length===1;
-  const ht=first?116:68;
-  rect('Header',0,0,W,ht,ink);
-  text('Studio mark','dv.',L,first?14:9,80,first?40:29,true,lime,false,first?50:44);
-  if(first)text('Business type',productName(b).toUpperCase(),L,77,195,10,true,paper);
-  text('Title',first?'Invoice':'Invoice continued',205,first?18:13,R-205,first?38:19,true,paper,true,first?47:36);
-  text('Invoice number',b.id,first?258:124,first?73:16,first?R-258:75,first?15:13,true,lime,first,first?21:30);
-  y=ht+17;
+  text('Studio mark','dv',L,first?19:10,59,32,true,ink);
+  rect('Lime dot',L+36,first?48:39,6,6,'82AB14');
+  text('Title',first?'INVOICE':'INVOICE CONTINUED',R-200,first?24:12,200,10,true,muted,true);
+  text('Invoice number',b.id,R-200,first?41:26,200,first?23:15,true,ink,true);
+  let bottom=first?108:62;
+  if(first){
+   let top=69;
+   for(const value of [s.name,s.contact,s.address]){
+    const head=value===s.name;
+    for(const row of lines(value||'',315,head?14:10.5,head)){
+     text('Studio',row,L,top,315,head?14:10.5,head,head?ink:muted);top+=head?20:14
+    }
+   }
+   const st=status(b);
+   const shade=st==='Paid'?'DFF4D1':st==='Void'?'FFE0D8':'FFF1CB';
+   rect('Status badge',R-66,78,66,23,shade);page[page.length-1].round=true;
+   text('Payment status',st,R-33-width(st,10,true)/2,78,59,10,true,ink,false,23);
+   bottom=Math.max(bottom,top+7)
+  }
+  rect('Header divider',L,bottom,A,1.5,ink);y=bottom+16;
  }
  function room(h){if(y+h>780){newPage();return true}return false}
  function noteBlock(name,copy){
@@ -171,20 +192,16 @@ function invoiceLayout(b ){
   return top;
  }
  newPage();
- const left=col('Seller','FROM',[s.name,s.contact,s.address],L,y,241);
- const right=col('Client','BILL TO',[b.client,b.contact],310,y,R-310);
- y=Math.max(left,right,y+50)+10;line(y);y+=16;
- label('ISSUED IN IST',L,y,216);label('DUE DATE',272,y,129);label('PAYMENT STATUS',405,y,R-405,true);
- y+=17;
- text('Issue date',date(b.at)+'   '+clock(b.at),L,y,219,10.5,true);
- text('Due date',b.deadline?date(Date.parse(b.deadline)):'No due date',272,y,129,10.5,true);
- text('Payment status',status(b)==='Partial'?'Partially paid':status(b),405,y,R-405,10.5,true,b.voidAt?'983423':ink,true);
- y+=30;
+ const left=col('Client','BILL TO',[b.client,b.contact],L,y,260);
+ label('ISSUED · IST',R-245,y,245,true);
+ text('Issue date',stamp(b.at),R-245,y+19,245,12,true,ink,true);
+ if(b.deadline)text('Due date','Due by '+date(Date.parse(b.deadline)),R-245,y+39,245,11,false,muted,true);
+ y=Math.max(left,y+53)+16;
  function serviceHeader(){
-  rect('Service headings',L,y,A,30,'E8ECE3');
+  rect('Service headings',L,y,A,30,'EFF0E8');
   text('Service heading','Service',L+12,y,177,10,true,ink,false,30);
   text('Quantity heading',r?'Time / Qty':'Qty',231,y,75,10,true,ink,true,30);
-  text('Rate heading',r?'Hourly rate':'Unit price',312,y,108,10,true,ink,true,30);
+  text('Rate heading','Rate',312,y,108,10,true,ink,true,30);
   text('Amount heading','Amount',425,y,R-437,10,true,ink,true,30);y+=30;
  }
  room(105);serviceHeader();
@@ -198,17 +215,15 @@ function invoiceLayout(b ){
   text('Line amount',money(amount,true),424,y+11,R-436,11.5,true,ink,true);
   y+=height;line(y)
  }
- service(b.site,b.photo?'Photo editing':r?'Hourly website rental':productName(b),r?duration(r.length):b.photo?String(b.photo.qty):'1',r?r.rate:b.photo?b.photo.unit:b.base,b.base);
+ service(b.site,b.photo?'Photo editing':r?'Website rental · hourly':productName(b),r?duration(r.length):b.photo?String(b.photo.qty):'1',r?r.rate:b.photo?b.photo.unit:b.base,b.base);
  for(const item of b.extras)service(item.name,'','1',item.cost,item.cost);
  y+=15;
  if(r){
-  room(65);
-  label('SESSION START',L,y,190);label('SESSION END',231,y,182);label('PAUSED TIME',418,y,R-418,true);
-  y+=17;
-  text('Start time',date(r.start)+'  '+clock(r.start),L,y,189,10);
-  text('End time',date(r.end)+'  '+clock(r.end),231,y,182,10);
-  text('Paused time',duration(r.end-r.start-r.length),418,y,R-418,10,false,ink,true);
-  y+=30;line(y);y+=15;
+  room(64);
+  text('Start time','Started '+stamp(r.start)+' IST',L,y,A,11,false,muted);
+  text('End time','Ended '+stamp(r.end)+' IST · Paused '+duration(r.end-r.start-r.length),L,y+16,A,11,false,muted);
+  text('Billable time','Billable time '+duration(r.length)+' (hh:mm:ss) at '+money(r.rate)+' per hour',L,y+32,A,11,false,muted);
+  y+=60
  }
  const totals=[];
  if(b.discount||b.used)totals.push(['Subtotal',money(gross(b),true)]);
@@ -220,10 +235,13 @@ function invoiceLayout(b ){
  const top=y;
  if(intent){
   const side=96;
-  page.push({name:'UPI payment',x:L,y:y-4,w:side,h:side,qr:qrMatrix(intent)});
+  page.push({name:'UPI payment',x:L,y:y-4,w:side,h:side,qr:qrMatrix(intent),link:intent});
   const labelX=L+side+9;
   text('UPI label','SCAN TO PAY',labelX,y+3,242-labelX,10,true,ink);
-  text('UPI amount',money(due(b),true),labelX,y+19,242-labelX,12,true,ink)
+  text('UPI amount',money(due(b),true),labelX,y+19,242-labelX,12,true,ink);
+  rect('UPI button',labelX,y+46,101,28,lime);
+  page[page.length-1].link=intent;
+  text('UPI action','Open UPI app',labelX+10,y+46,85,11,true,ink,false,28)
  }
 
  for(const [k,v] of totals){
