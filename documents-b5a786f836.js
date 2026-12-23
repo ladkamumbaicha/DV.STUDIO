@@ -235,13 +235,16 @@ function invoiceLayout(b ){
  const top=y;
  if(intent){
   const side=96;
-  page.push({name:'UPI payment',x:L,y:y-4,w:side,h:side,qr:qrMatrix(intent),link:intent});
+  const web=typeof location!=='undefined'&&location.protocol==='https:'&&b.payToken;
+  const payLink=web?location.origin+'/api/pay?k='+b.payToken+'.'+new URL(intent).searchParams.get('tr'):intent;
+  page.push({name:'UPI payment',x:L,y:y-4,w:side,h:side,qr:qrMatrix(intent),link:payLink});
   const labelX=L+side+9;
   text('UPI label','SCAN TO PAY',labelX,y+3,242-labelX,10,true,ink);
   text('UPI amount',money(due(b),true),labelX,y+19,242-labelX,12,true,ink);
   rect('UPI button',labelX,y+46,101,28,lime);
-  page[page.length-1].link=intent;
-  text('UPI action','Open UPI app',labelX+10,y+46,85,11,true,ink,false,28)
+  page[page.length-1].link=payLink;
+  text('UPI action',web?'Pay via UPI':'Open UPI app',labelX+10,y+46,85,11,true,ink,false,28);
+  if(web)text('Payment hint','Opens in browser',labelX,y+76,105,9,false,muted)
  }
 
  for(const [k,v] of totals){

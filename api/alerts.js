@@ -1,3 +1,4 @@
+const {allowed}=require('../lib/session');
 'use strict';
 // No customer details, invoice amounts or credentials in notifications.
 // Subscription details and VAPID keys remain outside the client-readable workspace data.
@@ -136,7 +137,7 @@ module.exports=async(req,res)=>{
  const scheduled=req.method==='GET';
  if(!scheduled&&req.method!=='POST'){res.setHeader('Allow','GET, POST');return res.status(405).end()}
  if(scheduled&&!secretOK())return res.status(503).json({error:'Configure CRON_SECRET.'});
- if(!authorized(req,scheduled?process.env.CRON_SECRET:process.env.DV_PIN))return res.status(401).json({error:'Unauthorized'});
+ if(scheduled&&!authorized(req,process.env.CRON_SECRET))return res.status(401).json({error:'Unauthorized'});
  try{
   if(!process.env.MONGODB_URI)throw Error('Database configuration');
   if(!connection)connection=new MongoClient(process.env.MONGODB_URI,{serverSelectionTimeoutMS:7000}).connect().catch(e=>{connection=null;throw e});
@@ -145,6 +146,7 @@ module.exports=async(req,res)=>{
    const result=await daily(col);
    return res.status(result.failed?502:200).json(result)
   }
+  if(!await allowed(req,(await connection).db(process.env.MONGODB_DB||'dv_studio').collection('dv_auth')))return res.status(401).json({error:'Session expired'});
   const body=typeof req.body==='string'?JSON.parse(req.body):req.body;
   return await deviceRequest(col,body,res)
  }catch(error){

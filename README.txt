@@ -1,3 +1,10 @@
+Passkeys and automatic locking
+Deploy the entire project with npm install on Vercel using Node 22 or 24. Keep DV_PIN and MONGODB_URI. Set DV_ORIGIN to the exact public HTTPS origin you use, such as https://studio.example.com, if it differs from VERCEL_PROJECT_PRODUCTION_URL. Always enroll and log in on that same domain. Use a strong private PIN.
+
+Sign in with the PIN. Settings → Face & fingerprint unlock → confirm PIN → Add passkey. Follow the device prompt. Lock and choose Unlock with passkey. The device chooses the verification method and may allow the device passcode. Passkeys may sync through a password manager. Disable all passkeys in the same menu to revoke them on this domain. Remove any leftover saved credentials from your device separately.
+
+The 10-minute idle lock reloads the page and discards unsaved edits. Sign in again on reload. Sessions last at most 12 hours. MongoDB needs readWrite and index creation on dv_auth. This collection holds public keys, temporary challenges, rate limits and sessions separately from business data. Deleting studio records does not remove login credentials. Use Disable all passkeys separately. No fingerprint images or facial scans are sent to DV Studio.
+
 DV Studio · MongoDB edition
 
 Keep your current Vercel project, environment variables and MongoDB database. See README-MONGODB.txt for setup. Deploy the entire extracted folder with index.html at the project root. Do not publish credentials or backups.
@@ -10,6 +17,8 @@ For past sessions, saving shows the new invoice immediately. For future sessions
 The animated cursor ring follows a mouse and hides on touch screens, in dialogs, during typing and when reduced motion is enabled.
 
 Export backups before switching deployments. The same URL and database are required for shared phone and desktop records. The Excel CSV option exports the current report. For Canva, import the downloaded PPTX. Email and WhatsApp open a draft or share menu for your confirmation.
+
+Studio settings → Export Excel downloads an .xlsx workbook with Invoices, Sales, Rentals, Payments and Rewards. Times are in IST. Voided records remain visible for audit. Filter the Status column to exclude them.
 
 UPI payment QR
 
@@ -60,3 +69,6 @@ View QR → Save QR downloads a standalone PNG with a direct UPI payment request
 New invoices automatically redeem existing wallet coins up to the available bill amount. Change Redeem coins to override, including zero. The customer earns rewards on the discounted total when a new invoice is issued. Old invoices keep the previous rule. The optional rental gift is additional.
 
 WhatsApp and Email launch a draft in the registered app. Review before sending. For a PDF attachment, choose Share PDF where available or attach the download. Viewers that restrict upi:// links can still use the QR code. Deploy the complete folder to keep the invoice tools in sync. Your existing DV_PIN still applies.
+
+PDF payments
+Deploy the entire folder, including api/pay.js and copy-upi.js. Generate fresh PDFs from the public production HTTPS domain. Keep that domain active. Pay via UPI opens the payment page. Tap Open UPI app on a phone or copy the UPI ID. The QR itself remains a direct UPI request. Anyone with the PDF link can see the payee, invoice number and payable amount without the studio PIN. Keep links private. Old invoices receive a random link key when first opened. Allow the workspace to sync before sharing. Old PDF copies do not change. Record confirmed payments in DV Studio. The payment page checks recorded balances, not bank transactions.

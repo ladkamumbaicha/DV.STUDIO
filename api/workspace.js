@@ -1,14 +1,14 @@
 const {MongoClient}=require('mongodb');
-const {timingSafeEqual}=require('node:crypto');
+const {allowed}=require('../lib/session');
 let connection;
 module.exports=async(req,res)=>{
  res.setHeader('Cache-Control','no-store');
  const pin=process.env.DV_PIN, uri=process.env.MONGODB_URI;
  if(!pin||!uri)return res.status(503).json({error:'Configure MONGODB_URI and DV_PIN in Vercel.'});
- const supplied=Buffer.from(String(req.headers.authorization||'')), expected=Buffer.from('Bearer '+pin);
- if(supplied.length!==expected.length||!timingSafeEqual(supplied,expected))return res.status(401).json({error:'Incorrect PIN'});
  try{
   if(!connection)connection=new MongoClient(uri,{serverSelectionTimeoutMS:8000}).connect().catch(e=>{connection=null;throw e});
+  const auth=(await connection).db(process.env.MONGODB_DB||'dv_studio').collection('dv_auth');
+  if(!await allowed(req,auth))return res.status(401).json({error:'Session expired'});
   const col=(await connection).db(process.env.MONGODB_DB||'dv_studio').collection('workspaces');
   if(req.method==='GET'){const doc=await col.findOne({_id:'personal'});return res.json({data:doc?.data||null,defaultUPI:(process.env.DV_UPI_ID||'').trim()});}
   if(req.method==='DELETE'){

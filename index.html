@@ -444,6 +444,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 #orb,.coinArt,.metric .led:before{animation:none!important} dialog::backdrop,.dialogTitle{backdrop-filter:none!important} @media(max-width:600px){.headTools{flex-wrap:wrap} .rentItem{min-width:0} .rentItem .desc{min-width:0;overflow-wrap:anywhere} input,select,textarea{font-size:16px!important}}
 #estimate{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;padding:10px 14px}#estimate span{font-size:.84rem}#estimate strong{font-size:1.2rem}.rentHint{font-size:.875rem}.expanded .rentItem .desc small{white-space:normal;overflow-wrap:anywhere}
 @media(max-width:620px){.field:has(input[type=datetime-local]){min-width:0}input[type=datetime-local]{min-width:0;max-width:100%;width:100%}.expanded .rentItem .desc small{font-size:.77rem}.expanded .timeBlock{flex-shrink:0}}
+.payQR{display:flex;gap:12px;align-items:center;break-inside:avoid;margin:14px 0;background:#eff3e8;padding:10px;border-radius:14px;color:#22271b}.payQR svg{display:block;width:min(44%,160px);height:auto;flex:none}.payQR>div{min-width:0;overflow-wrap:anywhere}.payQR strong{font-size:1.28rem}.payQR a{font-size:.8rem;color:#304817;font-weight:700;display:inline-block;margin-top:6px;text-decoration:underline}.payQR .kicker{font-size:.64rem}
+@media print{.payQR a{display:none!important}.payQR svg{width:137px}}
 
 .pickTrigger{border:1px solid #ffffff20;border-radius:12px;background:#10120f91;color:#f1f1e8;font-variant-numeric:tabular-nums;min-height:46px;justify-content:flex-start;padding:10px 12px;width:100%;font-size:.86rem;gap:9px}
 .pickTrigger span{flex:1}.pickTrigger .icon:first-child{color:var(--green)}.pickTrigger .down{color:var(--dim)}.pickTrigger:hover{border-color:#c4f05180}
@@ -532,8 +534,6 @@ form[data-kind=deleteCloud] button[type=submit]{background:#ff998c;color:#240f09
 #photoFields .fields{grid-template-columns:1fr}.pageHead .actions:has(.photoButton) .btn{font-size:.81rem}}
 
 
-.payQR{display:flex;gap:12px;align-items:center;break-inside:avoid;margin:14px 0;background:#eff3e8;padding:10px;border-radius:14px;color:#22271b}.payQR svg{display:block;width:min(44%,160px);height:auto;flex:none}.payQR>div{min-width:0;overflow-wrap:anywhere}.payQR strong{font-size:1.28rem}.payQR a{font-size:.8rem;color:#304817;font-weight:700;display:inline-block;margin-top:6px;text-decoration:underline}.payQR .kicker{font-size:.64rem}
-@media print{.payQR a{display:none!important}.payQR svg{width:137px}}
 .invoiceMenu .btn.link[data-do="setupQR"],.invoiceMenu .btn.link[data-do="viewQR"]{color:var(--cyan)}
 .payQR:focus-visible{outline:2px solid #657641;outline-offset:2px}
 @media screen and (max-width:540px){.payQR{flex-direction:column;text-align:center;gap:8px;padding:16px 10px}.payQR svg{width:min(100%,215px)}.payQR a{padding:6px}}
@@ -570,6 +570,8 @@ body.locked>:not(#gate){display:none!important}
 #gate .primary{width:100%;margin-top:16px}
 .autoReward{font-size:.84rem;color:var(--cyan);flex-basis:100%;line-height:1.45}
 .redeem .autoReward{margin:0;color:var(--cyan)}
+#bio{width:100%;margin-top:12px;border:1px solid #d5fa6255;color:var(--green);background:#d5fa6208}
+.pkHint{display:block;text-align:center;font-size:12px;color:var(--dim);margin-top:9px}#bio[hidden]+.pkHint{display:none}
 </style>
 </head>
 <body class="locked">
@@ -580,7 +582,8 @@ body.locked>:not(#gate){display:none!important}
 <div class="secretRow"><input required type="password" id="secret" name="secret" autocomplete="current-password" autocapitalize="off" spellcheck="false" placeholder="Enter PIN">
 <button type="button" id="eye" aria-label="Show PIN" aria-pressed="false"><svg viewBox="0 0 24 24" width="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M3 3L21 21"/></svg></button></div>
 <output role="alert"></output>
-<button type="submit" class="btn primary">Unlock studio</button></form>
+<button type="submit" class="btn primary">Unlock studio</button>
+ <button id="bio" hidden type="button" class="btn"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 7a10 10 0 0 1 16 0M2 14v-2m20 2v-2M5 18v-6a7 7 0 0 1 14 0v5M8 21c2-4-1-9 2-12a4 4 0 0 1 6 3c0 4 0 6 2 8M12 12c0 4 1 7 2 10"/></svg>Unlock with passkey</button><small class="pkHint">Face, fingerprint or device screen lock</small></form>
 
 <header><div class="wrap top" id="nav"></div></header>
 <div class="warn" id="warning" role="alert" hidden></div>
@@ -590,15 +593,55 @@ body.locked>:not(#gate){display:none!important}
 <div id="toast" role="status"></div>
 <div id="paper"></div><div id="halo"></div>
 <noscript>Enable JavaScript to manage your offline workspace.</noscript>
+<script src="/passkeys.min.js"></script>
 <script>
 'use strict';
 (async function(){
 document.body.style.visibility='hidden';
-let pin=sessionStorage.getItem('dvCloudPin')||'';
+sessionStorage.removeItem('dvCloudPin');
+let pin='',lastActive=Date.now(),lastSent=0,locking=false;
+const deviceAuth=window.isSecureContext&&window.PublicKeyCredential&&window.SimpleWebAuthnBrowser;
+function headers(){
+ return {Authorization:'Bearer '+pin,'Content-Type':'application/json','X-DV-Active':lastActive>lastSent?'1':'0'}
+}
+async function authCall(action,body={}){
+ const response=await fetch('/api/passkeys',{method:'POST',headers:headers(),cache:'no-store',body:JSON.stringify({action,...body})});
+ const data=await response.json();
+ if(!response.ok)throw Error(data.error||'Authentication unavailable.');
+ return data
+}
+function authError(error){
+ if(error.name==='NotAllowedError')return 'Cancelled or unavailable. You can still use your PIN.';
+ if(error.name==='InvalidStateError')return 'A passkey already exists on this device.';
+ return error.message||'Try your PIN.'
+}
+function lockNow(){
+ if(locking)return;
+ locking=true;document.body.style.visibility='hidden';
+ for(const d of document.querySelectorAll('dialog[open]'))d.close();
+ const h=headers();
+ const leave=()=>{
+  fetch('/api/passkeys',{method:'POST',headers:h,keepalive:true,body:'{"action":"logout"}'}).catch(()=>{});
+  pin='';location.reload()
+ };
+ if(pending)Promise.race([queue,new Promise(r=>setTimeout(r,4000))]).then(leave,leave);else leave()
+}
+function secureStudio(){
+ lastActive=Date.now();
+ function check(){if(Date.now()-lastActive>=600000)lockNow()}
+ function active(ev){if(!ev.isTrusted)return;check();if(!locking)lastActive=Date.now()}
+ for(const name of ['pointerdown','keydown','touchstart','wheel','pointermove','input'])document.addEventListener(name,active,{capture:true,passive:true});
+ setInterval(check,5000);
+ document.addEventListener('visibilitychange',check);
+ window.addEventListener('pageshow',ev=>{if(ev.persisted)lockNow()});
+ setInterval(()=>{if(!locking&&lastActive>lastSent){const at=lastActive;authCall('keep').then(()=>lastSent=at).catch(()=>{})}},30000)
+}
+
+
 let deleting=false,cloudRevision=null, pending=0, blocked=false, queue=Promise.resolve();
 async function cloud(method='GET',body){
- const response=await fetch('/api/workspace',{method,cache:'no-store',headers:{Authorization:'Bearer '+(pin||''),'Content-Type':'application/json'},...(body?{body:JSON.stringify(body)}:{})});
- const result=await response.json();if(!response.ok)throw Error(result.error||'Cloud connection failed');return result;
+ const response=await fetch('/api/workspace',{method,cache:'no-store',headers:headers(),...(body?{body:JSON.stringify(body)}:{})});
+ if(response.status===401&&!gate.isConnected)lockNow();const result=await response.json();if(!response.ok)throw Error(result.error||'Cloud connection failed');return result;
 }
 let initial,defaultUPI='';
 const gate=document.getElementById('gate'),secret=gate.elements.secret,eye=gate.querySelector('#eye'),unlock=gate.querySelector('[type=submit]'),problem=gate.querySelector('output');
@@ -607,27 +650,39 @@ function reveal(on){
 }
 eye.onclick=()=>{reveal(secret.type==='password');secret.focus()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)reveal(false)});
+const bio=document.getElementById('bio');
+bio.hidden=!deviceAuth;
+document.body.style.visibility='visible';
 while(true){
- if(!pin){
-  document.body.style.visibility='visible';secret.focus();
-  await new Promise(resolve=>{gate.onsubmit=event=>{event.preventDefault();if(secret.value){pin=secret.value;resolve()}}});
- }
- reveal(false);secret.value='';secret.disabled=eye.disabled=unlock.disabled=true;unlock.textContent='Checking…';problem.textContent='';
+ const choice=await new Promise(resolve=>{
+  gate.onsubmit=ev=>{ev.preventDefault();if(secret.value)resolve('pin')};
+  bio.onclick=()=>resolve('login')
+ });
+ const value=secret.value;secret.value='';reveal(false);
+ secret.disabled=eye.disabled=unlock.disabled=bio.disabled=true;
+ problem.textContent='';unlock.textContent='Checking…';
  try{
-  const workspace=await cloud();initial=workspace.data;defaultUPI=workspace.defaultUPI||'';
-  sessionStorage.setItem('dvCloudPin',pin);break
+  if(choice==='pin')pin=(await authCall('pin',{pin:value})).token;
+  else{
+   const {options,ticket}=await authCall('login');
+   const response=await deviceAuth.startAuthentication({optionsJSON:options});
+   pin=(await authCall('verify',{response,ticket})).token
+  }
+  const workspace=await cloud();initial=workspace.data;defaultUPI=workspace.defaultUPI||'';break
  }catch(err){
-  pin='';sessionStorage.removeItem('dvCloudPin');secret.disabled=eye.disabled=unlock.disabled=false;unlock.textContent='Unlock studio';
-  problem.textContent=/incorrect|unauthorized|invalid pin/i.test(err.message)?'Incorrect PIN. Try again.':'Could not unlock. Check your PIN and connection.';
+  pin='';problem.textContent=authError(err);
+  secret.disabled=eye.disabled=unlock.disabled=bio.disabled=false;unlock.textContent='Unlock studio';secret.focus()
  }
 }
+secureStudio();
+
 gate.remove();document.body.classList.remove('locked');
 document.body.style.visibility='visible';
 
 let docsReady,invoicePDF,canvaExport;
 function initDocuments(){
  if(!docsReady)docsReady=new Promise((resolve,reject)=>{
-  const node=document.createElement('script');node.src='documents-dba9bea080.js';node.fetchPriority='low';
+  const node=document.createElement('script');node.src='documents-b5a786f836.js';node.fetchPriority='low';
   node.onload=()=>{
    try{
     ({invoicePDF,canvaExport}=window.dvInvoiceTools({$,modal,clock,coinText,date,due,duration,e,earned,exportFile,gross,isDemo,money,paid,productName,rewardLine,stamp,status,total,usedDiscount,invoiceZip,paymentIntent,qrMatrix,qrPng,invoiceUPI}));
@@ -2010,6 +2065,64 @@ function invoiceZip(files){
  return all;
 }
 
+// A standards-based .xlsx workbook without remote scripts. User entries remain literal text.
+function studioWorkbook(s,t=now()){
+ const ns='http://schemas.openxmlformats.org/', m=ns+'spreadsheetml/2006/main',r=ns+'officeDocument/2006/relationships',p=ns+'package/2006/relationships';
+ const xml='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+ const when=v=>v?{n:(v+IST)/DAY+25569,style:2}:'', moneyCell=n=>({n:n/100,style:3}), span=n=>({n:n/DAY,style:4});
+ const books=[...s.bills].sort((a,b)=>b.at-a.at);
+ const billFields=['Invoice','Type','Project or service','Client','Contact','Issued IST','Due date','Gross INR','Discount INR','DV Coins used','Coin discount INR','Total INR','Paid INR','Balance INR','Status','Coins earned','Payment references','Notes','Voided IST','Reason','Photo quantity','Price per photo INR','Rental coins given'];
+ const billLine=b=>[b.id,productName(b),b.site,b.client,b.contact,when(b.at),b.deadline,moneyCell(gross(b)),moneyCell(b.discount),b.used||0,moneyCell(usedDiscount(b)),moneyCell(total(b)),moneyCell(paid(b)),moneyCell(due(b)),status(b),earned(b),b.payments.filter(v=>!v.voidAt).map(v=>v.ref).join(' / '),b.note,when(b.voidAt),b.reason,b.photo?.qty||'',b.photo?moneyCell(b.photo.unit):'',giftOf(b)];
+ const active=s.running.map(a=>{
+  const end=stopAt(a),ms=elapsed(a,t);
+  return ['',a.site,a.client,planned(a,t)?'Scheduled':a.since?'Running':'Paused',when(a.start),when(end),span(ms),moneyCell(a.rate),moneyCell(charge(a,t)),end?moneyCell(total(rentalPreview(a,t))):'','',moneyCell(collected(a)),moneyCell(due(rentalPreview(a,t))),a.note,giftOf(a),a.used||0]
+ });
+ const rentals=books.filter(b=>b.rental).map(b=>{
+  const a=b.rental;
+  return [b.id,b.site,b.client,status(b),when(a.start),when(a.end),span(a.length),moneyCell(a.rate),moneyCell(b.base),'',moneyCell(total(b)),moneyCell(paid(b)),moneyCell(due(b)),b.note,giftOf(b),b.voidAt?0:b.used||0]
+ });
+ const sheets=[
+  ['Invoices',[billFields,...books.map(billLine)]],
+  ['Sales',[billFields,...books.filter(b=>b.type==='Sale').map(billLine)]],
+  ['Rentals',[['Invoice','Website','Client','Status','Start IST','End IST','Billable time','Hourly INR','Base INR','Projected INR','Invoice total INR','Paid INR','Balance INR','Notes','Coins to give','Coins to redeem'],...active,...rentals]],
+  ['Payments',[['Receipt','Invoice','Website','Client','Payment IST','Recorded IST','Method','Reference','Amount INR','Status','Voided IST','Reason'],...allPayments(withAdvances(books,s)).map(({p,b})=>[p.id,b.booking?'Booking '+b.id:b.id,b.site,b.client,when(p.at),when(p.created),p.method,p.ref,moneyCell(p.amount),p.voidAt?'Void':'Recorded',when(p.voidAt),p.reason])]],
+  ['Rewards',[['Client','Email','Phone','Spent INR','Coins in','Coins out','Balance','Available','Discount value INR'],...balances(s).map(a=>[a.c.name,a.c.email,a.c.phone,moneyCell(a.spent),a.credit,a.debit,a.balance,a.available,moneyCell(a.available*COIN)])]]
+ ];
+ const files={},tag=x=>e(String(x??'').replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\uFFFE\uFFFF]/g,'').slice(0,32767));
+ const col=i=>String.fromCharCode(65+i);
+ const rel=(id,type,target)=>`<Relationship Id="${id}" Type="${r}/${type}" Target="${target}"/>`;
+ const override=(file,type)=>`<Override PartName="/xl/${file}" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.${type}+xml"/>`;
+ const relations=list=>xml+`<Relationships xmlns="${p}">${list}</Relationships>`;
+ files['_rels/.rels']=relations(rel('main','officeDocument','xl/workbook.xml'));
+ let types=override('workbook.xml','sheet.main')+override('styles.xml','styles'),links=rel('format','styles','styles.xml'),tabs='';
+ sheets.forEach(([title,rows],i)=>{
+  const k=i+1,path='worksheets/sheet'+k+'.xml';
+  types+=override(path,'worksheet');links+=rel('s'+k,'worksheet',path);
+  tabs+=`<sheet name="${title}" sheetId="${k}" r:id="s${k}"/>`;
+  const range='A1:'+col(rows[0].length-1)+rows.length;
+  const widths=rows[0].map((name,j)=>`<col min="${j+1}" max="${j+1}" width="${Math.max(name.length+4,/IST/.test(name)?24:/Website|Client|Email|Contact|Notes|Reason|Reference/i.test(name)?30:17)}" customWidth="1"/>`).join('');
+  const content=rows.map((row,idx)=>{
+   const cells=row.map((v,j)=>{
+    const ref=col(j)+(idx+1);
+    if(typeof v==='number')return `<c r="${ref}"><v>${v}</v></c>`;
+    if(v&&typeof v==='object'&&Number.isFinite(v.n))return `<c r="${ref}" s="${v.style}"><v>${v.n}</v></c>`;
+    return `<c r="${ref}" t="inlineStr" s="${idx?0:1}"><is><t xml:space="preserve">${tag(v)}</t></is></c>`
+   }).join('');
+   return `<row r="${idx+1}" ht="${idx?18:26}" customHeight="1">${cells}</row>`
+  }).join('');
+  files['xl/'+path]=xml+`<worksheet xmlns="${m}"><dimension ref="${range}"/><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${widths}</cols><sheetData>${content}</sheetData><autoFilter ref="${range}"/></worksheet>`
+ });
+ files['[Content_Types].xml']=xml+`<Types xmlns="${ns}package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>${types}</Types>`;
+ files['xl/workbook.xml']=xml+`<workbook xmlns="${m}" xmlns:r="${r}"><sheets>${tabs}</sheets></workbook>`;
+ files['xl/_rels/workbook.xml.rels']=relations(links);
+ files['xl/styles.xml']=xml+`<styleSheet xmlns="${m}"><numFmts count="2"><numFmt numFmtId="164" formatCode="dd mmm yyyy hh:mm:ss"/><numFmt numFmtId="165" formatCode="[h]:mm:ss"/></numFmts><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><color rgb="FFDBFB71"/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF242820"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="5"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/>${[164,4,165].map(n=>`<xf numFmtId="${n}" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>`).join('')}</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+ return invoiceZip(files)
+}
+function exportExcel(){
+ exportFile('DV-Studio-'+iso(now()).slice(0,10)+'.xlsx',studioWorkbook(db),'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',true)
+}
+
+
 const orbURL="orb-c1b7029396.webp";
 const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
 const DAY=86400000, HR=3600000, IST=19800000, KEY='dv.studio.v3.', now=()=>Date.now();
@@ -2074,9 +2187,10 @@ function nextBillNo(s){
  while(s.bills.some(b=>b.id==='DV-'+pad(n,4)))n++;
  return 'DV-'+pad(n,4);
 }
+function newPayToken(){return Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('')}
 function makeBill(s,fields){
  const id=nextBillNo(s);s.seq=Number(id.slice(3));
- const b={created:now(),step:s.step,used:0,contact:'',note:'',deadline:'',extras:[],discount:0,payments:[],seller:{...s.profile},...fields,id};
+ const b={payToken:newPayToken(),created:now(),step:s.step,used:0,contact:'',note:'',deadline:'',extras:[],discount:0,payments:[],seller:{...s.profile},...fields,id};
  register(s,b.client);if(!b.photo)remember(s,b.site);s.bills.unshift(b);return b;
 }
 function pay(s,b,amount,method,ref,at){
@@ -2160,6 +2274,7 @@ function validateBackup(s){
  for(const b of s.bills){
   if(!b||!unique(b.id)||!/^DV-\d+$/.test(b.id)||+b.id.slice(3)>s.seq||!['Sale','Rental'].includes(b.type)||!['site','client','contact','note'].every(k=>str(b[k]))||!integer(b.base)||!integer(b.discount)||!time(b.at)||!time(b.created)||!profile(b.seller)||!validDate(b.deadline)||!Array.isArray(b.extras)||!Array.isArray(b.payments)||!b.extras.every(l=>str(l.name)&&integer(l.cost)))return false;
   if(b.onIssue!==undefined&&typeof b.onIssue!=='boolean')return false;
+  if(b.payToken!==undefined&&(typeof b.payToken!=='string'||!/^[a-f0-9]{32}$/.test(b.payToken)))return false;
   if(b.qrKey!==undefined&&(typeof b.qrKey!=='string'||!/^[a-z0-9]{1,12}$/i.test(b.qrKey)))return false;
   if(b.bonus!==undefined&&(b.type!=='Rental'||!validGift(b.bonus)))return false;
   if(b.photo&&(b.type!=='Sale'||b.product!==PHOTO||b.site!==PHOTO||!integer(b.photo.qty)||b.photo.qty<1||b.photo.qty>99999||!integer(b.photo.unit)||b.photo.unit<1||b.photo.qty*b.photo.unit!==b.base))return false;
@@ -2509,8 +2624,8 @@ function invoiceMessage(b,demo=false){
  if(b.voidAt)rows.push('VOID • No payment required.');
  else{
   rows.push('Paid  '+money(paid(b),true),'Balance due  '+money(due(b),true));if(paid(b)>total(b))rows.push('Excess paid to return '+money(paid(b)-total(b),true));
-  if(due(b)&&b.deadline)rows.push('Due by '+date(Date.parse(b.deadline)));
   if(paymentIntent(b))rows.push('UPI ID '+invoiceUPI(b),'Payment reference '+b.id);
+  if(due(b)&&b.deadline)rows.push('Due by '+date(Date.parse(b.deadline)));
   if(!due(b))rows.push('Paid in full. Thank you!');
   const ps=b.payments.filter(p=>!p.voidAt);
   if(ps.length){
@@ -2709,7 +2824,7 @@ function chrome(items){
  chromeKey=state;
  $('#nav').innerHTML=`<button class="brand" data-do="go" data-id="overview" aria-label="DV Studio home">${logo}<span class="brandName">Studio</span></button>
  <nav aria-label="Dashboard">${Object.keys(titles).map(k=>`<button data-do="go" data-id="${k}" ${k===page?'aria-current="page"':''}>${icon(k,17)}${titles[k]}</button>`).join('')}</nav>
- <div class="headTools"><button class="switch" onclick="sessionStorage.removeItem('dvCloudPin');location.reload()"><i class="led"></i>Lock</button>
+ <div class="headTools"><button class="switch" data-do="lockStudio"><i class="led"></i>Lock</button>
  ${alertsButton(items)}${ib('settings','settings','Settings and backups')}<button class="avatar" data-do="profile" aria-label="My profile" title="My profile">${e(initials())}</button></div>`;
  $('#foot').innerHTML=`<span>DV Studio &nbsp; / &nbsp; ${isDemo()?'Demo workspace':'MongoDB workspace'} · IST</span><div>${btn('backup','Export backup','download','link')}${btn('help','How it works','info','link')}</div>`;
  document.title='DV Studio · '+titles[page];
@@ -3156,15 +3271,46 @@ function editProfile(){
  field('UPI ID','upi',p.upi||'','text','placeholder="name@bank" maxlength="100" autocapitalize="none"')+
  textarea('Payment instructions or terms','terms',p.terms,'placeholder="Optional note for clients"')}</div>`,'Save profile','editProfile')
 }
+async function passkeys(){
+ dialog('Face & fingerprint unlock',`<div class="stack">
+ <section class="deviceBox"><div class="between"><b>Passkeys</b><span id="pkCount" class="pushState">Checking…</span></div>
+ <p>Use your device’s fingerprint, face recognition or screen lock. Your studio PIN stays available.</p></section>
+ <label class="field"><span>Confirm studio PIN</span><input id="confirmKey" type="password" autocomplete="current-password" placeholder="Studio PIN"></label>
+ <div class="actions">${btn('addKey','Add passkey','plus','primary')+btn('disableKeys','Disable all passkeys','','danger')}</div>
+ <p class="muted" id="keyStatus" role="status">Automatic lock after 10 minutes of inactivity. Save your changes before stepping away.</p>
+ ${btn('settings','Back to settings','','link')}</div>`);
+ const counter=$('#pkCount'),msg=$('#keyStatus');
+ try{const data=await authCall('list');counter.textContent=data.count+' registered';if(!deviceAuth)msg.textContent='Use a compatible HTTPS browser to add a passkey.'}
+ catch(err){counter.textContent='Unavailable';msg.textContent=authError(err)}
+}
+async function changeKeys(add){
+ const el=$('#confirmKey'),msg=$('#keyStatus'),value=el.value;el.value='';
+ if(!value){msg.textContent='Enter your studio PIN.';el.focus();return}
+ if(!add&&!confirm('Disable every passkey for this website and revoke passkey sessions? You can still sign in with your studio PIN.'))return;
+ const buttons=modal.querySelectorAll('[data-do="addKey"],[data-do="disableKeys"]');
+ buttons.forEach(b=>b.disabled=true);
+ try{
+  if(add){
+   if(!deviceAuth)throw Error('Use a browser with passkeys on the HTTPS site.');
+   msg.textContent='Follow your device’s instructions.';
+   const {options,ticket}=await authCall('register',{pin:value});
+   const response=await deviceAuth.startRegistration({optionsJSON:options});
+   await authCall('enroll',{ticket,response});
+   msg.textContent='Passkey added. Lock the studio to test it.';
+   const data=await authCall('list');if(msg.isConnected)$('#pkCount').textContent=data.count+' registered'
+  }else{await authCall('disable',{pin:value});lockNow()}
+ }catch(e){msg.textContent=authError(e)}finally{buttons.forEach(b=>b.disabled=false)}
+}
+
 function settings(){
  form('Studio settings',`<div class="between"><h3>Billing defaults</h3>${btn('editProfile','Edit profile','edit','link')}</div>
  <div class="fields">${amountField('Default hourly rate (₹)','rate',db.profile.rate/100,'required')+
  field('Next bill number after DV-','nextNumber',db.seq+1,'number','required step="1" min="'+(db.seq+1)+'" max="99999999999999"')}</div>
  <p class="muted">Next invoice <b class="accent" id="nextId">${nextBillNo(db)}</b>. Skipped numbers stay unused.</p>
  <div class="actions">${btn('rules','DV Coin rules','rewards','slim')+btn('reminders','Payment alerts','bell','slim')}</div>
- <div class="divider"></div><h3>Data & backups</h3>
+ <div class="divider"></div><h3>Security</h3><div class="actions">${btn('keySettings','Face & fingerprint unlock','settings','slim')}</div><p class="muted">Auto-lock after 10 minutes of inactivity.</p><div class="divider"></div><h3>Data & backups</h3>
  <p class="muted">The same deployment shares your MongoDB records across devices. Keep downloaded backups private.</p>
- <div class="actions">${btn('backup','Export backup','download','slim')+btn('restore','Restore backup','upload','slim')+btn('help','Help','info','slim')}</div>
+ <div class="actions">${btn('excel','Export Excel','download','slim')+btn('backup','Export backup','download','slim')+btn('restore','Restore backup','upload','slim')+btn('help','Help','info','slim')}</div>
  <section class="erasePanel"><div><b>Delete server data</b><p>Clear this studio’s MongoDB records on all connected devices. Confirmation required.</p></div>${btn('confirmDelete','Delete data','trash','slim danger')}</section>`,'Save settings','settings')
 }
 function confirmDelete(){
@@ -3222,7 +3368,7 @@ function devicePanel(){
  ${tip?'':`<div class="actions" id="pushButtons"></div><p id="pushMessage" role="status" aria-live="polite"></p>`}</section>`
 }
 async function alertAPI(body){
- const response=await fetch('/api/alerts',{method:'POST',cache:'no-store',headers:{Authorization:'Bearer '+pin,'Content-Type':'application/json'},body:JSON.stringify(body)});
+ const response=await fetch('/api/alerts',{method:'POST',cache:'no-store',headers:headers(),body:JSON.stringify(body)});
  const result=await response.json().catch(()=>({error:'Deploy the notification API and try again.'}));
  if(!response.ok||result.error)throw Error(result.error||'Unable to update device notifications.');
  return result
@@ -3344,7 +3490,7 @@ function help(){
  <p>Time continues while this file is closed. Limited rentals are billed up to the limit the next time the app opens. The timer tracks billing only. It cannot disable a rented website.</p>
  
  <h3>Understanding the overview</h3><p>Total revenue is the sum of valid payments. The percentage compares payments from the last seven calendar days with the seven before them. The mini charts show daily sales, completed rental hours and outstanding balances at the close of each day over 14 days. Outstanding opens unpaid and partially paid invoices. All times use IST.</p>
- <h3>Keep a backup</h3><p>Download a JSON backup before deleting server data. Store it privately and restore it through Settings.</p></div>`)
+ <h3>Keep a backup</h3><p>Export a JSON backup after each event. Open the same deployed URL on your phone and desktop to see synchronized records. Close dialogs to refresh. Save changes on one device at a time.</p></div>`)
 }
 function dueField(value=''){
  return field('Payment due date (optional)','deadline',value||'','date','min="2000-01-01" max="9999-12-31"')
@@ -3598,6 +3744,7 @@ function billMarkup(b){
  <div class="billBottom">INR · All times in IST<span>${isDemo()?'Sample document':'Thank you for your business.'}</span></div></article>`
 }
 function showBill(b){prefetchDocs();
+ if(!b.payToken&&paymentIntent(b)&&requireLatest()){b.payToken=newPayToken();persist()}
  const html=billMarkup(b);
  dialog('Invoice '+b.id,`${sendTools(b)}
  <div hidden class="summary" id="canvaInfo" role="status"></div>
@@ -3948,6 +4095,10 @@ function act(action,id){
  case 'switch':
   if(id===mode)return closeModal();
   mode=id;put('mode',mode);stale=false;loadWorkspace();if(settle(db,now()))persist();listen();go('overview');toast(isDemo()?'Demo workspace':'Your personal workspace is ready.');return;
+ case 'keySettings':return passkeys();
+ case 'addKey':return changeKeys(true);
+ case 'disableKeys':return changeKeys(false);
+ case 'lockStudio':return lockNow();
  case 'settings':return settings();
  case 'profile':return profile();
  case 'editProfile':return editProfile();
@@ -3958,6 +4109,7 @@ function act(action,id){
  case 'help':return help();
  case 'backup':return backup();
  case 'restore':return restore();
+ case 'excel':return exportExcel();
  case 'csv':return exportCSV();
  case 'payments':return go('billing','payments');
  case 'tab':
