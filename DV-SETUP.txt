@@ -1,0 +1,13 @@
+MBDPL • DV Studio Website Control
+1. In the updated DV Studio, open Website Control > Add website. Enter the exact production MBDPL HTTPS address and a new preview PIN. Choose Keep open for initial setup or Lock until I unlock. Copy both server variables.
+2. In your existing MBDPL Vercel project add DV_STUDIO_URL and DV_SITE_KEY as server-only environment variables. Keep all existing database and admin settings. If already connected, keep the existing Studio variables. Do not use VITE_ prefixes.
+3. Deploy this project from the extracted root, not client/. No separate connector is needed. Use the built-in same-origin API, not an external VITE_API_URL. The gate applies to the Vercel deployment, not local development or external servers.
+4. Test the registered production address in a private tab. Check Lock, Notes and Unlock in Website Control. The preview PIN grants one hour on this device. MBDPL admin access still uses its own PIN.
+Other hostnames, missing keys or Studio downtime can show Preview unavailable. Keep Studio online. Access checks add a Studio request per page, asset and live poll. Test before a live event. Offline shell caching is disabled. Old downloads and old deployments are not protected. Reload previously opened tabs to load this version.
+
+Server gate v2 — replace the previous project source, removing the old root middleware.js. Keep existing production settings. Build from the project root with the supplied vercel.json. Only connection.txt belongs in client/dist. The build moves the auction into private-auction for the protected API function. Do not publish private-auction separately.
+DV-01 missing production environment variable
+DV-02 wrong Studio URL
+DV-03 check registered domain and current key
+DV-04 Studio unavailable, redirect, wrong URL or API error
+Use the final HTTPS Studio URL without redirects. Do not share your key.
