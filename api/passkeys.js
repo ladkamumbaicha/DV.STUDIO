@@ -38,9 +38,14 @@ module.exports=async(req,res)=>{
    if(action==='pin')return await session(null);
   }
   const origin=req.headers.origin;
-  const site=env.DV_ORIGIN||('https://'+(env.VERCEL_PROJECT_PRODUCTION_URL||env.VERCEL_URL||'localhost'));
-  const url=new URL(site);
-  if(origin!==url.origin||url.protocol!=='https:'||req.headers.host!==url.host)return fail('Open the production site or set DV_ORIGIN to its full HTTPS address.');
+  const site=String(env.DV_ORIGIN||env.VERCEL_PROJECT_PRODUCTION_URL||env.VERCEL_URL||'').trim();
+  let url;
+  try{
+   if(!site||site.startsWith('/'))throw Error();
+   url=new URL(site.includes('://')?site:'https://'+site);
+   if(url.protocol!=='https:'||url.username||url.password||url.pathname!=='/'||url.search||url.hash)throw Error();
+  }catch{return fail('Check DV_ORIGIN in Vercel. Use the HTTPS address shown below without a path, then redeploy.')}
+  if(origin!==url.origin||req.headers.host!==url.host)return fail('Website address mismatch. Use the production domain or update DV_ORIGIN and redeploy.');
   const rpID=url.hostname;
   if(action==='disable'){
    await auth.deleteMany({rpID,kind:{$in:['key','register','login']}});
@@ -49,6 +54,7 @@ module.exports=async(req,res)=>{
   }
   if(['list','register','login'].includes(action)){
    const keys=await auth.find({kind:'key',rpID},{projection:{id:1}}).limit(20).toArray();
+   if(action==='login'&&!keys.length)return fail('Sign in with your PIN first, then open Settings → Face & fingerprint unlock → Add passkey.');
    if(action==='list')return res.json({count:keys.length});
    if(action==='register'&&keys.length>=20)return fail('Passkey limit reached.');
    const options=action==='register'?await generateRegistrationOptions({rpID,rpName:'DV Studio',userName:'Studio owner',userID:Buffer.from('dv-studio-owner'),attestationType:'none',excludeCredentials:keys.map(({id})=>({id})),authenticatorSelection:{residentKey:'required',userVerification:'required',authenticatorAttachment:'platform'}}):await generateAuthenticationOptions({rpID,userVerification:'required',allowCredentials:[]});
@@ -75,5 +81,10 @@ module.exports=async(req,res)=>{
   const saved=await auth.updateOne({_id,counter:key.counter},{$set:{counter:v.authenticationInfo.newCounter}});
   if(!saved.matchedCount)return fail('Please try again.');
   return await session(_id)
- }catch(e){return fail(e.name?.startsWith('Mongo')?'Database unavailable. Check MongoDB settings.':'Could not verify this request. Try again or use your PIN.',400)}
+ }catch(e){
+  const stage=req.body?.action;
+  if(e.code===11000&&stage==='enroll')return fail('Passkey already registered. Lock the studio and choose Unlock with passkey.');
+  if(e.name?.startsWith('Mongo'))return fail('Database unavailable. Check MongoDB access to dv_auth.',503);
+  return fail(({register:'Cannot prepare passkey setup. Check the server runtime and SimpleWebAuthn installation.',enroll:'Device registration could not be verified. Start again on the same domain.',verify:'Passkey verification failed. Try the studio PIN.',login:'Cannot prepare passkey sign-in. Use your studio PIN.'})[stage]||'Cannot complete sign-in. Check the deployment settings.')
+ }
 }

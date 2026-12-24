@@ -572,6 +572,7 @@ body.locked>:not(#gate){display:none!important}
 .redeem .autoReward{margin:0;color:var(--cyan)}
 #bio{width:100%;margin-top:12px;border:1px solid #d5fa6255;color:var(--green);background:#d5fa6208}
 .pkHint{display:block;text-align:center;font-size:12px;color:var(--dim);margin-top:9px}#bio[hidden]+.pkHint{display:none}
+@media(max-width:620px){.pageHead .actions:has(.siteControl){display:grid;grid-template-columns:1fr 1fr}.siteControl{font-size:.8rem}}
 </style>
 </head>
 <body class="locked">
@@ -611,6 +612,7 @@ async function authCall(action,body={}){
  return data
 }
 function authError(error){
+ if(error.name==='SecurityError')return 'Use the production HTTPS address in a regular browser tab.';
  if(error.name==='NotAllowedError')return 'Cancelled or unavailable. You can still use your PIN.';
  if(error.name==='InvalidStateError')return 'A passkey already exists on this device.';
  return error.message||'Try your PIN.'
@@ -3089,7 +3091,7 @@ function dashboard(payments=validPayments()){
  const rentData=buckets(rentals,x=>x.at,x=>x.rental.length);
  const last7=revenueData.slice(7).reduce((a,b)=>a+b,0), prev7=revenueData.slice(0,7).reduce((a,b)=>a+b,0),growth=prev7?Math.round((last7/prev7-1)*1000)/10:0;
  const revNote=prev7?`<span class="change ${growth<0?'negative':''}">${icon('trend',14)}${growth>0?'+':''}${number(growth)}%</span> vs last week`:`<b>${money(balance)}</b> outstanding`;
- return pageHead(`${icon('calendar',16)}<span id="cal">${date(t,{weekday:'long',day:'numeric',month:'short',year:'numeric'})}</span><span class="sep"></span><span id="clock">${clock(t)} IST</span>`,newRental()+newSale())+
+ return pageHead(`${icon('calendar',16)}<span id="cal">${date(t,{weekday:'long',day:'numeric',month:'short',year:'numeric'})}</span><span class="sep"></span><span id="clock">${clock(t)} IST</span>`,btn('siteList','Website Control','','siteControl')+btn('studioNotes','Notes')+newRental()+newSale())+
  `<div class="metrics">
  ${metric('Total revenue',money(revenue),revNote,'wallet','lime',null,'go','billing','hero')}
  ${metric('Project sales',number(sales.length),`<b>${sales.filter(b=>b.at>=monthStart&&b.at<monthEnd).length}</b> this month`,'sales','violet',salesData,'go','sales')}
@@ -3275,13 +3277,14 @@ async function passkeys(){
  dialog('Face & fingerprint unlock',`<div class="stack">
  <section class="deviceBox"><div class="between"><b>Passkeys</b><span id="pkCount" class="pushState">Checking…</span></div>
  <p>Use your device’s fingerprint, face recognition or screen lock. Your studio PIN stays available.</p></section>
+ <small style="overflow-wrap:anywhere">Website address for DV_ORIGIN<br><b>${e(location.origin)}</b></small>
  <label class="field"><span>Confirm studio PIN</span><input id="confirmKey" type="password" autocomplete="current-password" placeholder="Studio PIN"></label>
  <div class="actions">${btn('addKey','Add passkey','plus','primary')+btn('disableKeys','Disable all passkeys','','danger')}</div>
  <p class="muted" id="keyStatus" role="status">Automatic lock after 10 minutes of inactivity. Save your changes before stepping away.</p>
  ${btn('settings','Back to settings','','link')}</div>`);
  const counter=$('#pkCount'),msg=$('#keyStatus');
- try{const data=await authCall('list');counter.textContent=data.count+' registered';if(!deviceAuth)msg.textContent='Use a compatible HTTPS browser to add a passkey.'}
- catch(err){counter.textContent='Unavailable';msg.textContent=authError(err)}
+ const initialMessage=msg.textContent;try{const data=await authCall('list');counter.textContent=data.count+' registered';if(!deviceAuth)msg.textContent='Use a compatible HTTPS browser to add a passkey.'}
+ catch(err){counter.textContent='Unavailable';if(msg.textContent===initialMessage)msg.textContent=authError(err)}
 }
 async function changeKeys(add){
  const el=$('#confirmKey'),msg=$('#keyStatus'),value=el.value;el.value='';
@@ -3292,14 +3295,148 @@ async function changeKeys(add){
  try{
   if(add){
    if(!deviceAuth)throw Error('Use a browser with passkeys on the HTTPS site.');
-   msg.textContent='Follow your device’s instructions.';
+   msg.textContent='Preparing secure setup…';
    const {options,ticket}=await authCall('register',{pin:value});
-   const response=await deviceAuth.startRegistration({optionsJSON:options});
+   if(!msg.isConnected)return;
+   const start=document.createElement('button');
+   start.type='button';start.className='btn primary';start.textContent='Verify on this device';
+   msg.textContent='Tap below, then choose your fingerprint, face or device screen lock when prompted. ';
+   msg.appendChild(start);
+   const response=await new Promise((resolve,reject)=>{
+    const timer=setTimeout(()=>reject(Error('Setup expired. Enter your studio PIN and tap Add passkey again.')),110000);
+    start.onclick=()=>{
+     clearTimeout(timer);start.disabled=true;
+     deviceAuth.startRegistration({optionsJSON:options}).then(resolve,reject)
+    }
+   });
    await authCall('enroll',{ticket,response});
    msg.textContent='Passkey added. Lock the studio to test it.';
    const data=await authCall('list');if(msg.isConnected)$('#pkCount').textContent=data.count+' registered'
   }else{await authCall('disable',{pin:value});lockNow()}
  }catch(e){msg.textContent=authError(e)}finally{buttons.forEach(b=>b.disabled=false)}
+}
+
+function autoKit(){
+ return `<div class="deviceBox"><b>Prepare a static website ZIP</b><p>Choose your original HTML website ZIP. Studio adds the connector in your browser and downloads a new ZIP. Your source stays on this device.</p>
+ <div class="actions"><label class="btn primary" style="cursor:pointer">Choose website ZIP<input type="file" hidden accept=".zip,application/zip" id="kitFile"></label></div><p id="kitStatus" role="status"></p>
+ <p>Already using a framework, API or package.json? <a href="/DV-Website-Lock.zip" download>Manual connector</a></p></div>`;
+}
+document.addEventListener('change',async ev=>{
+ const input=ev.target;
+ if(input.id!=='kitFile'||!input.files.length)return;
+ const file=input.files[0],out=$('#kitStatus');
+ input.disabled=true;out.textContent='Adding the connector…';
+ try{
+  const [tool,res]=await Promise.all([import('/site-zip.mjs'),fetch('/DV-Website-Lock.zip')]);
+  if(!res.ok)throw Error('Connector unavailable. Reload Studio.');
+  const bytes=await tool.prepare(file,await res.arrayBuffer());
+  if(!out.isConnected)return;
+  exportFile(file.name.replace(/\.zip$/i,'')+'-DV-ready.zip',bytes,'application/zip',true);
+  out.textContent='Ready. Deploy the new ZIP contents with both server variables.';
+ }catch(err){out.textContent=err.message||'Could not read the ZIP.'}
+ finally{input.disabled=false;input.value=''}
+});
+async function siteLocks(action,id){
+ const panel=modal.firstElementChild;
+ const error=msg=>{const n=$('#lockError');if(n)n.textContent=msg;else toast(msg)};
+ const call=async body=>{
+  const r=await fetch('/api/locks',{method:'POST',headers:headers(),body:JSON.stringify(body)});
+  const data=await r.json();
+  if(!r.ok)throw Error(data.error||'Website controls unavailable');
+  return data;
+ };
+ const foot='<p id="lockError" role="alert" style="color:#e88464"></p>';
+ try{
+  if(action==='studioNotes'){
+   dialog('Studio notes',`<div class="stack"><p class="muted">Private to your Studio workspace. Use Website Control → Notes for client messages.</p><label class="field"><span>My notepad</span><textarea id="studioPad" rows="10" maxlength="12000" autofocus placeholder="Ideas, follow-ups, reminders…">${e(db.studioNotes||'')}</textarea></label><div class="actions">${btn('saveStudioNotes','Save notes','','primary')+btn('close','Cancel')}</div></div>`);
+   return;
+  }
+  if(action==='saveStudioNotes'){
+   if(!requireLatest())return;
+   db.studioNotes=$('#studioPad').value;
+   return commit('Notes updated');
+  }
+  if(action==='siteNotes'){
+   const note=await call({action:'notes',id});
+   if(panel!==modal.firstElementChild||!modal.open)return;
+   dialog('Website notes',`<div class="stack"><strong style="overflow-wrap:anywhere">${e(note.url)}</strong>
+   <label class="field"><span>Private note · Studio only</span><textarea rows="4" id="privateNote" maxlength="3000" placeholder="Project details and follow-ups">${e(note.privateNote)}</textarea></label>
+   <div class="deviceBox"><label class="field"><span>Client message · public lock screen</span><textarea rows="4" id="publicNote" maxlength="600" placeholder="Please contact us for your preview PIN.">${e(note.publicNote)}</textarea></label>
+   <p>Visible to anyone who visits while locked. Leave blank to hide. Requires the updated connector.</p></div>
+   <div class="actions">${btn('saveSiteNotes','Save notes','','primary',id)+btn('siteList','Cancel','','link')}</div>${foot}</div>`);
+   $('#privateNote').dataset.revision=note.revision;
+   return;
+  }
+  if(action==='saveSiteNotes'){
+   const input=$('#privateNote');
+   await call({action:'saveNotes',id,revision:input.dataset.revision,privateNote:input.value,publicNote:$('#publicNote').value});
+   if(panel===modal.firstElementChild&&modal.open){toast('Website notes saved');return siteLocks('siteList')}
+   return;
+  }
+  if(action==='siteCopy'){
+   const env=$('#siteEnv');env.select();
+   try{await navigator.clipboard.writeText(env.value);env.nextElementSibling.textContent='Copied · paste in Vercel'}catch{error('Select and copy both lines above.')}
+   return;
+  }
+  if(action==='siteList'){
+   const {sites}=await call({action:'list'});
+   if(panel!==modal.firstElementChild||!modal.open)return;
+   dialog('Website Control',`<div class="stack"><div class="actions">${btn('siteEdit','Add website','plus','primary')+btn('siteList','Refresh','','slim')}</div>
+   ${sites.map(s=>`<section class="deviceBox" style="overflow-wrap:anywhere"><div class="between"><strong>${e(s.url.slice(8))}</strong><b style="color:${s.locked?'#ffc982':'var(--green)'}">${s.locked?'Locked':'Open'}</b></div>
+   ${s.invoice?'<p>Unlocks when paid · '+e(s.invoice)+'</p>':''}
+   ${s.until?'<p>'+(s.locked?'Opens':'Locks')+' '+e(stamp(s.until))+' IST</p>':''}
+   <p>${s.seen?'Last check · '+e(stamp(s.seen)):'Waiting for setup · rule saved'}</p>
+   <div class="actions">${btn(s.locked?'siteUnlock':'siteRelock',s.locked?'Unlock':'Lock','','primary slim',s.id)+btn('siteEdit','PIN & schedule','','slim',s.id)+btn('siteNotes',s.hasNotes?'View notes':'Notes','','slim',s.id)}<a class="btn slim" href="${e(s.url)}" target="_blank" rel="noopener noreferrer">Visit ↗</a></div>
+   <details style="margin-top:14px"><summary style="cursor:pointer">Connection settings</summary><div class="actions">${btn('siteRotate','New setup key','','slim',s.id)+btn('siteRemove','Remove website','','danger slim',s.id)}</div></details></section>`).join('')||'<div class="deviceBox"><h3>Control client previews</h3><p>Add a website you host. Connect it once, then lock it or give a client timed access here.</p></div>'}
+   <details><summary style="cursor:pointer">Prepare website ZIP</summary>${autoKit()}</details><p class="muted">Lock and Unlock clear the current schedule and previous PIN sessions. Refresh to check recent connections.</p>${foot}</div>`);
+   return;
+  }
+  if(action==='siteEdit'){
+   const bills=current().filter(b=>due(b)>0);
+   dialog(id?'PIN & schedule':'Add website',`<div class="stack">${id?'':field('Website address','siteUrl','','text','placeholder="example.com" autofocus')}
+   ${field(id?'New PIN · blank keeps the current PIN':'Website PIN · 4–12 digits','sitePin','','password','inputmode="numeric" autocomplete="new-password" maxlength="12"')}
+   <label class="field"><span>Access</span><select id="siteMode">${id?'<option value="pin">Change PIN only · keep schedule</option>':''}<option value="lock">Lock until I unlock</option><option value="open">Keep open</option><option value="preview">Open for a limited time</option><option value="pause">Lock for a limited time</option><option value="paid">Lock until invoice is paid</option></select></label>
+   <div id="siteTimer" hidden>${field('Minutes','siteTime','','number','min="1" max="525600" step="1" placeholder="30"')+dateTime('Or choose end date & time · IST','siteUntil',Date.now()+3600000)}<p class="muted">Minutes override the end date. Time starts when saved.</p></div>
+   <div id="siteInvoice" hidden><label class="field"><span>Unlock after full payment syncs</span><select id="siteBill"><option value="">${bills.length?'Choose an unpaid invoice':'No unpaid invoices'}</option>${bills.map(b=>`<option value="${e(b.id)}">${e(b.id+' · '+b.client+' · '+money(due(b)))}</option>`).join('')}</select></label></div>
+   ${id?'<p class="muted">Saving ends previous PIN sessions. Selecting a new rule replaces the old schedule.</p>':''}
+   <div class="actions">${btn('siteSave',id?'Save access':'Add & connect','','primary',id)+btn('siteList','Back','','link')}</div>${foot}</div>`);
+   $('#siteMode').onchange=()=>{
+    const mode=$('#siteMode').value;
+    $('#siteTimer').hidden=!['preview','pause'].includes(mode);
+    $('#siteInvoice').hidden=mode!=='paid';
+   };
+   return;
+  }
+  let body;
+  if(action==='siteRemove'){
+   if(!confirm('Remove this website from Studio and make it public? Anyone will be able to visit it.'))return;
+   body={action:'remove',id};
+  }else if(action==='siteUnlock'||action==='siteRelock'){
+   body={action:'set',id,mode:action==='siteUnlock'?'open':'lock'};
+  }else if(action==='siteRotate'){
+   if(!confirm('The current connector will stop working until you replace its key and redeploy. Continue?'))return;
+   body={action:'rotate',id};
+  }else{
+   const choice=$('#siteMode').value,t=$('[name=siteTime]'),timed=['preview','pause'].includes(choice);
+   if(timed&&!t.reportValidity())return;
+   const invoice=choice==='paid'?billBy($('#siteBill').value):null;
+   if(choice==='paid'&&!invoice)return error('Select an unpaid invoice first.');
+   const minutes=timed?Number(t.value):0,until=timed&&!minutes?parseDate($('[name=siteUntil]').value):null;
+   if(timed&&!minutes&&!(until>Date.now()))return error('Select a future end time.');
+   let url=$('[name=siteUrl]')?.value.trim();
+   if(url&&!url.includes('://'))url='https://'+url;
+   body={action:choice==='pin'?'pin':id?'set':'add',id,url,pin:$('[name=sitePin]').value,mode:['open','preview'].includes(choice)?'open':'lock',minutes,until,invoice:invoice?.id,invoiceAt:invoice?.at};
+  }
+  const {key}=await call(body);
+  if(panel!==modal.firstElementChild||!modal.open)return;
+  if(!key)return siteLocks('siteList');
+  dialog('Connect once',`<div class="stack">${autoKit()}
+  <div class="deviceBox"><b>2 · Copy both server variables</b><p>In the client project, open Vercel → Settings → Environment Variables. Keep this one-time key private.</p>
+  <textarea readonly id="siteEnv" rows="4" style="width:100%;margin:12px 0" aria-label="Server variables">DV_STUDIO_URL=${e(location.origin)}
+DV_SITE_KEY=${e(key)}</textarea>${btn('siteCopy','Copy both variables','','slim')}</div>
+  <p>3 · Deploy the client site, visit it in a private window, then check the last connection here.</p>${btn('siteList','View websites','','primary')}${foot}</div>`);
+
+ }catch(err){error(err.message)}
 }
 
 function settings(){
@@ -3308,7 +3445,7 @@ function settings(){
  field('Next bill number after DV-','nextNumber',db.seq+1,'number','required step="1" min="'+(db.seq+1)+'" max="99999999999999"')}</div>
  <p class="muted">Next invoice <b class="accent" id="nextId">${nextBillNo(db)}</b>. Skipped numbers stay unused.</p>
  <div class="actions">${btn('rules','DV Coin rules','rewards','slim')+btn('reminders','Payment alerts','bell','slim')}</div>
- <div class="divider"></div><h3>Security</h3><div class="actions">${btn('keySettings','Face & fingerprint unlock','settings','slim')}</div><p class="muted">Auto-lock after 10 minutes of inactivity.</p><div class="divider"></div><h3>Data & backups</h3>
+ <div class="divider"></div><h3>Security</h3><div class="actions">${btn('siteList','Website Control','settings','slim')+btn('keySettings','Face & fingerprint unlock','settings','slim')}</div><p class="muted">Auto-lock after 10 minutes of inactivity.</p><div class="divider"></div><h3>Data & backups</h3>
  <p class="muted">The same deployment shares your MongoDB records across devices. Keep downloaded backups private.</p>
  <div class="actions">${btn('excel','Export Excel','download','slim')+btn('backup','Export backup','download','slim')+btn('restore','Restore backup','upload','slim')+btn('help','Help','info','slim')}</div>
  <section class="erasePanel"><div><b>Delete server data</b><p>Clear this studio’s MongoDB records on all connected devices. Confirmation required.</p></div>${btn('confirmDelete','Delete data','trash','slim danger')}</section>`,'Save settings','settings')
@@ -4099,6 +4236,7 @@ function act(action,id){
  case 'addKey':return changeKeys(true);
  case 'disableKeys':return changeKeys(false);
  case 'lockStudio':return lockNow();
+ case 'studioNotes':case 'saveStudioNotes':case 'siteNotes':case 'saveSiteNotes':case 'siteList':case 'siteEdit':case 'siteRotate':case 'siteSave':case 'siteCopy':case 'siteUnlock':case 'siteRelock':case 'siteRemove':return siteLocks(action,id);
  case 'settings':return settings();
  case 'profile':return profile();
  case 'editProfile':return editProfile();

@@ -1,7 +1,7 @@
 Passkeys and automatic locking
 Deploy the entire project with npm install on Vercel using Node 22 or 24. Keep DV_PIN and MONGODB_URI. Set DV_ORIGIN to the exact public HTTPS origin you use, such as https://studio.example.com, if it differs from VERCEL_PROJECT_PRODUCTION_URL. Always enroll and log in on that same domain. Use a strong private PIN.
 
-Sign in with the PIN. Settings → Face & fingerprint unlock → confirm PIN → Add passkey. Follow the device prompt. Lock and choose Unlock with passkey. The device chooses the verification method and may allow the device passcode. Passkeys may sync through a password manager. Disable all passkeys in the same menu to revoke them on this domain. Remove any leftover saved credentials from your device separately.
+Sign in with the PIN. Settings → Face & fingerprint unlock → confirm PIN → Add passkey → Verify on this device. Follow the device prompt. Lock and choose Unlock with passkey. The device chooses the verification method and may allow the device passcode. Passkeys may sync through a password manager. Disable all passkeys in the same menu to revoke them on this domain. Remove any leftover saved credentials from your device separately.
 
 The 10-minute idle lock reloads the page and discards unsaved edits. Sign in again on reload. Sessions last at most 12 hours. MongoDB needs readWrite and index creation on dv_auth. This collection holds public keys, temporary challenges, rate limits and sessions separately from business data. Deleting studio records does not remove login credentials. Use Disable all passkeys separately. No fingerprint images or facial scans are sent to DV Studio.
 
@@ -72,3 +72,22 @@ WhatsApp and Email launch a draft in the registered app. Review before sending. 
 
 PDF payments
 Deploy the entire folder, including api/pay.js and copy-upi.js. Generate fresh PDFs from the public production HTTPS domain. Keep that domain active. Pay via UPI opens the payment page. Tap Open UPI app on a phone or copy the UPI ID. The QR itself remains a direct UPI request. Anyone with the PDF link can see the payee, invoice number and payable amount without the studio PIN. Keep links private. Old invoices receive a random link key when first opened. Allow the workspace to sync before sharing. Old PDF copies do not change. Record confirmed payments in DV Studio. The payment page checks recorded balances, not bank transactions.
+
+
+DV Studio | Private client previews
+Use only on sites you own or are authorized to administer.
+1. Deploy the updated Studio with the existing MongoDB and authentication settings. Allow read/write access to dv_site_locks and dv_auth.
+2. Dashboard → Website Control → Add website. Enter the exact homepage domain, a separate PIN (8+ digits recommended) and choose access. Save. The timer starts immediately, so for a timed preview you can connect while locked and start the timer later.
+3. Easy setup for plain HTML sites — choose your original website ZIP in Connect once. Deploy the contents of the generated -DV-ready.zip with the variables from step 4. No separate connector extraction is needed. For an existing site, use Website Control → Prepare website ZIP.
+Manual option for configured projects — Download the connector and extract it into the CLIENT project root. For simple static Vercel projects without package.json, use the included package.json. Existing project? Keep your package.json and run npm install @vercel/functions. Merge existing middleware manually. Never overwrite existing files or install on Studio. Next.js, custom frameworks, redirects and SPA rewrites may need adjustments. Make sure POST /api/dv-unlock reaches the function.
+4. Click Copy both variables. In the client project's Vercel settings add DV_STUDIO_URL and DV_SITE_KEY as server-only environment variables. Keep the one-time key private. Deploy the client. If you lose the key use Connection settings → New setup key and redeploy.
+5. Visit the registered domain, refresh Website locks and verify Last check. In a private window test the homepage, deep links, assets and APIs while locked. Test the PIN. It grants this browser one hour, ends on a rule change and does not open the site for others. Re-lock to revoke sessions. A site-wide limit permits 10 PIN submissions per minute.
+6. Protect old deployments separately. Other hostnames with this connector are blocked. Disable offline caching and service workers for private previews. Every protected request calls Studio, adding latency and usage. If Studio or the database goes offline, access is blocked. For recovery restore those services or roll back the client deployment to remove the gate. To disconnect permanently remove the connector and variables and redeploy. Studio data resets do not delete access rules.
+This controls future requests only. It cannot erase loaded pages, block screenshots, or protect source given to others. Keep hosting, repositories and private assets under your control.
+
+Routine controls
+Use Lock or Unlock to replace the current rule. PIN & schedule can change only the PIN, set an end time in IST, or link an unpaid bill. After the full payment is recorded and synced in Studio, the next site check or list refresh opens access permanently. A later reversal does not automatically relock. This does not verify bank deposits. If an invoice is deleted or its issue time changes, relink it or unlock manually.
+Remove website makes it public and clears its PIN and schedule. An anonymous connector key hash and domain hash remain so the installed connector can allow requests. For complete independence remove the connector from the client deployment. Adding the same domain again requires a fresh key.
+
+Notes
+Dashboard → Notes saves a private Studio notepad. Website Control → Notes saves a separate private site note and an optional public message on the PIN screen. Never put secrets in the public message. Clear a field and save to remove its text. Private website notes stay with the lock records until cleared or removed. For an existing installation replace middleware.js with this version and redeploy once, keeping the original server variables.
