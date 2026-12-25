@@ -519,6 +519,16 @@ form[data-kind=deleteCloud] button[type=submit]{background:#ff998c;color:#240f09
 #photoFields .fields{gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
 .photoHeading,.deviceBox .between b{display:flex;align-items:center;gap:9px;font-size:1rem;letter-spacing:-.02em}
 .photoHeading,.photoButton .icon{color:var(--cyan)}.photoHeading{margin-bottom:15px;font-weight:700}
+@keyframes billSheetIn{from{opacity:0;transform:translateY(34px) scale(.97);filter:blur(7px)}to{opacity:1;transform:none;filter:none}}
+@keyframes totalSweep{from{transform:translateX(-110%);opacity:.15}to{transform:translateX(110%);opacity:.7}}
+@keyframes tickDraw{from{stroke-dashoffset:90}to{stroke-dashoffset:0}}
+#modal:has(#billSaved) .dialog{animation:billSheetIn .48s cubic-bezier(.2,.8,.2,1) both}
+#billSaved{position:relative;overflow:hidden;border-radius:20px;padding:22px;background:radial-gradient(ellipse at 20% 0,#d9fb76 0,transparent 56%),linear-gradient(145deg,#ccfa6930,#ffffff08);border:1px solid #d2fa7080}
+#billSaved::after{content:"";position:absolute;inset:0 auto 0 -45%;width:34%;background:linear-gradient(90deg,transparent,#ffffff39,transparent);transform:skewX(-22deg);animation:totalSweep 1s ease .3s both}
+#billSaved .billMark{display:grid;place-items:center;width:52px;height:52px;border-radius:18px;background:#cffa66;color:#171a12;box-shadow:0 10px 32px #cffa6640;margin-bottom:14px}
+#billSaved .billMark svg{width:29px;height:29px;stroke-dasharray:90;stroke-dashoffset:0;animation:tickDraw .65s ease-out .12s both}
+#billSaved strong{font-size:clamp(1.5rem,5vw,2.2rem);letter-spacing:-.05em}#billSaved p{margin:7px 0 0;color:var(--muted)}
+@media(prefers-reduced-motion:reduce){#modal:has(#billSaved) .dialog,#billSaved::after,#billSaved .billMark svg{animation:none}}
 .photoSubtotal{margin-top:14px;padding-top:11px;border-top:1px solid #ffffff1f;font-variant-numeric:tabular-nums}
 .photoSubtotal span{font-size:.88rem;color:#bfc9bf}.photoSubtotal strong{color:var(--cyan);font-size:1.2rem}
 .deviceBox{border-color:#d5fa6238;background:radial-gradient(ellipse 74% 130% at 0 0,#ccff5514,transparent),#20231e}
@@ -3321,7 +3331,7 @@ function settings(){
  field('Next bill number after DV-','nextNumber',db.seq+1,'number','required step="1" min="'+(db.seq+1)+'" max="99999999999999"')}</div>
  <p class="muted">Next invoice <b class="accent" id="nextId">${nextBillNo(db)}</b>. Skipped numbers stay unused.</p>
  <div class="actions">${btn('rules','DV Coin rules','rewards','slim')+btn('reminders','Payment alerts','bell','slim')}</div>
- <div class="divider"></div><h3>Security</h3><div class="actions">${btn('keySettings','Face & fingerprint unlock','settings','slim')}</div><p class="muted">Auto-lock after 10 minutes of inactivity.</p><div class="divider"></div><h3>Data & backups</h3>
+ <div class="divider"></div><h3>Security</h3><div class="actions">${btn('siteList','Website Control','settings','slim')+btn('keySettings','Face & fingerprint unlock','settings','slim')}</div><p class="muted">Auto-lock after 10 minutes of inactivity.</p><div class="divider"></div><h3>Data & backups</h3>
  <p class="muted">The same deployment shares your MongoDB records across devices. Keep downloaded backups private.</p>
  <div class="actions">${btn('excel','Export Excel','download','slim')+btn('backup','Export backup','download','slim')+btn('restore','Restore backup','upload','slim')+btn('help','Help','info','slim')}</div>
  <section class="erasePanel"><div><b>Delete server data</b><p>Clear this studio’s MongoDB records on all connected devices. Confirmation required.</p></div>${btn('confirmDelete','Delete data','trash','slim danger')}</section>`,'Save settings','settings')
@@ -3756,10 +3766,15 @@ function billMarkup(b){
  ${b.note?`<p class="invoiceNote">${e(b.note)}</p>`:''}${s.terms?`<p class="invoiceNote">${e(s.terms)}</p>`:''}
  <div class="billBottom">INR · All times in IST<span>${isDemo()?'Sample document':'Thank you for your business.'}</span></div></article>`
 }
-function showBill(b){prefetchDocs();
+let invoiceAudio;
+function playBillSaved(){
+ try{if(!invoiceAudio)invoiceAudio=new Audio('/bill-saved.wav');invoiceAudio.currentTime=0;invoiceAudio.volume=.38;invoiceAudio.play().catch(()=>{})}catch{}
+}
+function showBill(b){prefetchDocs();playBillSaved();
  if(!b.payToken&&paymentIntent(b)&&requireLatest()){b.payToken=newPayToken();persist()}
  const html=billMarkup(b);
  dialog('Invoice '+b.id,`${sendTools(b)}
+ <div id="billSaved" role="status" aria-live="polite"><div class="billMark">${icon('check')}</div><strong>Invoice ready</strong><p>${e(b.id)} · ${money(total(b))}</p></div>
  <div hidden class="summary" id="canvaInfo" role="status"></div>
  ${html}<div class="between billBottomActions">${btn('repeat','Bill again','plus','link',b.id)}${!b.voidAt&&!paid(b)?btn('voidBill','Void invoice','','link danger',b.id):''}</div>`,'paperView');
  $('#paper').innerHTML=html;
